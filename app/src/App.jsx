@@ -1,121 +1,113 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { createContext, useState, useContext } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import Sidebar from './components/Sidebar';
+import Doctors from './pages/Doctors';
+import Patients from './pages/Patients';
 
-function App() {
-  const [count, setCount] = useState(0)
+// Contexto para Multi-linguagem
+const LanguageContext = createContext();
+
+export const useLanguage = () => useContext(LanguageContext);
+
+const App = () => {
+  const [language, setLanguage] = useState('pt');
+
+  const toggleLanguage = () => {
+    setLanguage(prev => (prev === 'pt' ? 'en' : 'pt'));
+  };
+
+  const translations = {
+    pt: {
+      doctors: 'Médicos',
+      patients: 'Pacientes',
+      manage_doctors: 'Gerencie o cadastro de médicos aqui.',
+      manage_patients: 'Gerencie o cadastro de pacientes aqui.',
+      add_doctor: 'Adicionar Médico',
+      add_patient: 'Adicionar Paciente',
+      name: 'Nome',
+      crm: 'CRM',
+      uf: 'UF',
+      birth: 'Nasc.',
+      card: 'Carteirinha',
+      cpf: 'CPF',
+      actions: 'Ações',
+      prev: 'Anterior',
+      next: 'Próximo',
+      loading: 'Carregando...',
+      success_doctor: 'Médico criado com sucesso!',
+      success_patient: 'Paciente criado com sucesso!',
+      save: 'Salvar',
+      cancel: 'Cancelar'
+    },
+    en: {
+      doctors: 'Doctors',
+      patients: 'Patients',
+      manage_doctors: 'Manage doctor registrations here.',
+      manage_patients: 'Manage patient registrations here.',
+      add_doctor: 'Add Doctor',
+      add_patient: 'Add Patient',
+      name: 'Name',
+      crm: 'CRM',
+      uf: 'UF',
+      birth: 'Birth',
+      card: 'Card Id',
+      cpf: 'SSN/CPF',
+      actions: 'Actions',
+      prev: 'Previous',
+      next: 'Next',
+      loading: 'Loading...',
+      success_doctor: 'Doctor created successfully!',
+      success_patient: 'Patient created successfully!',
+      save: 'Save',
+      cancel: 'Cancel'
+    }
+  };
+
+  const t = translations[language];
+
+  // Sistema de Toast
+  const [toast, setToast] = useState(null);
+  const showToast = (message) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <LanguageContext.Provider value={{ language, toggleLanguage, t, showToast }}>
+      <Router>
+        <div className="app-container" style={{ display: 'flex', minHeight: '100vh' }}>
+          <Sidebar />
+          <main style={{ flex: 1, padding: '2rem', backgroundColor: 'var(--bg-main)' }}>
+            <Routes>
+              <Route path="/doctors" element={<Doctors />} />
+              <Route path="/patients" element={<Patients />} />
+              <Route path="/" element={<Navigate to="/doctors" />} />
+            </Routes>
+          </main>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          <AnimatePresence>
+            {toast && (
+              <motion.div 
+                initial={{ opacity: 0, y: 50 }} 
+                animate={{ opacity: 1, y: 0 }} 
+                exit={{ opacity: 0, y: 50 }}
+                style={{
+                  position: 'fixed', bottom: '2rem', right: '2rem',
+                  padding: '1rem 2rem', borderRadius: '12px',
+                  backgroundColor: 'var(--accent)', color: '#000',
+                  fontWeight: 'bold', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.4)',
+                  zIndex: 1000
+                }}
+              >
+                {toast}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </Router>
+    </LanguageContext.Provider>
+  );
+};
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
-
-export default App
+export default App;
