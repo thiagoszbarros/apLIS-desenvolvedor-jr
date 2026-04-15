@@ -30,6 +30,20 @@ class PatientRepository {
     );
     return result.insertId;
   }
+
+  async update(id, patientData) {
+    const { nome, dataNascimento, carteirinha, cpf } = patientData;
+    const [result] = await db.query(
+      'UPDATE pacientes SET nome = ?, dataNascimento = ?, carteirinha = ?, cpf = ? WHERE id = ?',
+      [nome, dataNascimento, carteirinha, cpf, id]
+    );
+    return result.affectedRows > 0;
+  }
+
+  async delete(id) {
+    const [result] = await db.query('DELETE FROM pacientes WHERE id = ?', [id]);
+    return result.affectedRows > 0;
+  }
 }
 
 module.exports = new PatientRepository();

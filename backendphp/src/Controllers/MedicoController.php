@@ -8,11 +8,13 @@ class MedicoController {
     private $db;
     private $requestMethod;
     private $repository;
+    private $userId;
 
-    public function __construct($db, $requestMethod) {
+    public function __construct($db, $requestMethod, $userId = null) {
         $this->db = $db;
         $this->requestMethod = $requestMethod;
         $this->repository = new MedicoRepository($db);
+        $this->userId = $userId;
     }
 
     public function processRequest() {
@@ -22,6 +24,12 @@ class MedicoController {
                 break;
             case 'POST':
                 $response = $this->createMedicoFromRequest();
+                break;
+            case 'PUT':
+                $response = $this->updateMedicoFromRequest();
+                break;
+            case 'DELETE':
+                $response = $this->deleteMedico();
                 break;
             default:
                 $response = $this->notFoundResponse();
@@ -72,6 +80,48 @@ class MedicoController {
         return [
             'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
             'body' => ['message' => 'Erro ao criar médico']
+        ];
+    }
+
+    private function updateMedicoFromRequest() {
+        if (!$this->userId) {
+            return $this->unprocessableEntityResponse();
+        }
+
+        $input = (array) json_decode(file_get_contents('php://input'), TRUE);
+        
+        if (! $this->validateMedico($input)) {
+            return $this->unprocessableEntityResponse();
+        }
+
+        if ($this->repository->update($this->userId, $input)) {
+            return [
+                'status_code_header' => 'HTTP/1.1 200 OK',
+                'body' => ['message' => 'Médico atualizado com sucesso']
+            ];
+        }
+
+        return [
+            'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
+            'body' => ['message' => 'Erro ao atualizar médico']
+        ];
+    }
+
+    private function deleteMedico() {
+        if (!$this->userId) {
+            return $this->unprocessableEntityResponse();
+        }
+
+        if ($this->repository->delete($this->userId)) {
+            return [
+                'status_code_header' => 'HTTP/1.1 200 OK',
+                'body' => ['message' => 'Médico excluído com sucesso']
+            ];
+        }
+
+        return [
+            'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
+            'body' => ['message' => 'Erro ao excluir médico']
         ];
     }
 

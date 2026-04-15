@@ -60,4 +60,23 @@ class MedicoRepository {
         }
         return false;
     }
+
+    public function update(int $id, array $data) {
+        $query = "UPDATE " . $this->table_name . " SET nome=:nome, CRM=:CRM, UFCRM=:UFCRM WHERE id=:id";
+        $stmt = $this->conn->prepare($query);
+
+        $stmt->bindParam(":nome", $data['nome']);
+        $stmt->bindParam(":CRM", $data['CRM']);
+        $stmt->bindParam(":UFCRM", $data['UFCRM']);
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+    public function delete(int $id) {
+        $query = "DELETE FROM " . $this->table_name . " WHERE id=:id";
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindParam(":id", $id, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
 }

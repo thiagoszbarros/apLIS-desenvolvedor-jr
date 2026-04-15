@@ -11,6 +11,7 @@ const Doctors = () => {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({ nome: '', CRM: '', UFCRM: '' });
 
   const fetchDoctors = async (page = 1) => {
@@ -33,13 +34,37 @@ const Doctors = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await apiPHP.post('/medicos', formData);
+      if (editingId) {
+        await apiPHP.put(`/medicos/${editingId}`, formData);
+        showToast(t.success_doctor);
+      } else {
+        await apiPHP.post('/medicos', formData);
+        showToast(t.success_doctor);
+      }
       setShowModal(false);
+      setEditingId(null);
       setFormData({ nome: '', CRM: '', UFCRM: '' });
       fetchDoctors();
-      showToast(t.success_doctor);
     } catch (error) {
-      showToast('Erro ao cadastrar médico');
+      showToast('Erro ao processar solicitação');
+    }
+  };
+
+  const handleEdit = (doctor) => {
+    setEditingId(doctor.id);
+    setFormData({ nome: doctor.nome, CRM: doctor.CRM, UFCRM: doctor.UFCRM });
+    setShowModal(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Deseja realmente excluir este médico?')) {
+      try {
+        await apiPHP.delete(`/medicos/${id}`);
+        showToast('Médico excluído com sucesso');
+        fetchDoctors();
+      } catch (error) {
+        showToast('Erro ao excluir médico');
+      }
     }
   };
 
@@ -58,7 +83,11 @@ const Doctors = () => {
           <p style={{ color: 'var(--text-muted)' }}>{t.manage_doctors}</p>
         </div>
         <button 
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            setEditingId(null);
+            setFormData({ nome: '', CRM: '', UFCRM: '' });
+            setShowModal(true);
+          }}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
             borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
@@ -73,6 +102,8 @@ const Doctors = () => {
         data={data} 
         pagination={pagination} 
         onPageChange={fetchDoctors} 
+        onEdit={handleEdit}
+        onDelete={handleDelete}
         loading={loading} 
       />
 

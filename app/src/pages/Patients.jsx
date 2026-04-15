@@ -11,6 +11,7 @@ const Patients = () => {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
 
   const fetchPatients = async (page = 1) => {
@@ -33,13 +34,42 @@ const Patients = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await apiNode.post('/pacientes', formData);
+      if (editingId) {
+        await apiNode.put(`/pacientes/${editingId}`, formData);
+        showToast(t.success_patient);
+      } else {
+        await apiNode.post('/pacientes', formData);
+        showToast(t.success_patient);
+      }
       setShowModal(false);
+      setEditingId(null);
       setFormData({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
       fetchPatients();
-      showToast(t.success_patient);
     } catch (error) {
-      showToast(error.response?.data?.error || 'Erro ao cadastrar paciente');
+      showToast(error.response?.data?.error || 'Erro ao processar solicitação');
+    }
+  };
+
+  const handleEdit = (patient) => {
+    setEditingId(patient.id);
+    setFormData({ 
+      nome: patient.nome, 
+      dataNascimento: patient.dataNascimento, 
+      carteirinha: patient.carteirinha, 
+      cpf: patient.cpf 
+    });
+    setShowModal(true);
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Deseja realmente excluir este paciente?')) {
+      try {
+        await apiNode.delete(`/pacientes/${id}`);
+        showToast('Paciente excluído com sucesso');
+        fetchPatients();
+      } catch (error) {
+        showToast('Erro ao excluir paciente');
+      }
     }
   };
 
@@ -59,7 +89,11 @@ const Patients = () => {
           <p style={{ color: 'var(--text-muted)' }}>{t.manage_patients}</p>
         </div>
         <button 
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            setEditingId(null);
+            setFormData({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
+            setShowModal(true);
+          }}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
             borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
@@ -74,6 +108,8 @@ const Patients = () => {
         data={data} 
         pagination={pagination} 
         onPageChange={fetchPatients} 
+        onEdit={handleEdit}
+        onDelete={handleDelete}
         loading={loading} 
       />
 
