@@ -11,10 +11,12 @@ const LanguageContext = createContext();
 export const useLanguage = () => useContext(LanguageContext);
 
 const App = () => {
-  const [language, setLanguage] = useState('pt');
+  const [language, setLanguage] = useState(localStorage.getItem('app_lang') || 'pt');
 
   const toggleLanguage = () => {
-    setLanguage(prev => (prev === 'pt' ? 'en' : 'pt'));
+    const newLang = language === 'pt' ? 'en' : 'pt';
+    setLanguage(newLang);
+    localStorage.setItem('app_lang', newLang);
   };
 
   const translations = {
@@ -25,6 +27,8 @@ const App = () => {
       manage_patients: 'Gerencie o cadastro de pacientes aqui.',
       add_doctor: 'Adicionar Médico',
       add_patient: 'Adicionar Paciente',
+      edit_doctor: 'Editar Médico',
+      edit_patient: 'Editar Paciente',
       name: 'Nome',
       crm: 'CRM',
       uf: 'UF',
@@ -35,10 +39,15 @@ const App = () => {
       prev: 'Anterior',
       next: 'Próximo',
       loading: 'Carregando...',
-      success_doctor: 'Médico criado com sucesso!',
-      success_patient: 'Paciente criado com sucesso!',
+      success_doctor: 'Médico processado com sucesso!',
+      success_patient: 'Paciente processado com sucesso!',
+      success_deleted: 'Registro excluído com sucesso!',
       save: 'Salvar',
-      cancel: 'Cancelar'
+      cancel: 'Cancelar',
+      delete_confirm: 'Deseja realmente excluir este registro?',
+      yes: 'Sim, excluir',
+      no: 'Não, cancelar',
+      sort_by: 'Ordenar por'
     },
     en: {
       doctors: 'Doctors',
@@ -47,6 +56,8 @@ const App = () => {
       manage_patients: 'Manage patient registrations here.',
       add_doctor: 'Add Doctor',
       add_patient: 'Add Patient',
+      edit_doctor: 'Edit Doctor',
+      edit_patient: 'Edit Patient',
       name: 'Name',
       crm: 'CRM',
       uf: 'UF',
@@ -57,10 +68,15 @@ const App = () => {
       prev: 'Previous',
       next: 'Next',
       loading: 'Loading...',
-      success_doctor: 'Doctor created successfully!',
-      success_patient: 'Patient created successfully!',
+      success_doctor: 'Doctor processed successfully!',
+      success_patient: 'Patient processed successfully!',
+      success_deleted: 'Record deleted successfully!',
       save: 'Save',
-      cancel: 'Cancel'
+      cancel: 'Cancel',
+      delete_confirm: 'Are you sure you want to delete this record?',
+      yes: 'Yes, delete',
+      no: 'No, cancel',
+      sort_by: 'Sort by'
     }
   };
 
@@ -73,12 +89,19 @@ const App = () => {
     setTimeout(() => setToast(null), 3000);
   };
 
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
   return (
     <LanguageContext.Provider value={{ language, toggleLanguage, t, showToast }}>
       <Router>
         <div className="app-container" style={{ display: 'flex', minHeight: '100vh' }}>
-          <Sidebar />
-          <main style={{ flex: 1, padding: '2rem', backgroundColor: 'var(--bg-main)' }}>
+          <Sidebar isCollapsed={isCollapsed} setIsCollapsed={setIsCollapsed} />
+          <main style={{ 
+            flex: 1, 
+            padding: '2rem', 
+            backgroundColor: 'var(--bg-main)',
+            transition: 'all 0.3s ease'
+          }}>
             <Routes>
               <Route path="/doctors" element={<Doctors />} />
               <Route path="/patients" element={<Patients />} />

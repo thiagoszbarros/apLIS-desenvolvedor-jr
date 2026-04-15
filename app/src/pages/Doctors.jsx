@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { apiPHP } from '../services/api';
 import DataTable from '../components/DataTable';
-import { Plus, UserPlus } from 'lucide-react';
+import ConfirmModal from '../components/ConfirmModal';
+import { Plus, SortAsc, SortDesc } from 'lucide-react';
 import { useLanguage } from '../App';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -11,13 +12,23 @@ const Doctors = () => {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [sort, setSort] = useState({ field: 'created_at', order: 'DESC' });
   const [formData, setFormData] = useState({ nome: '', CRM: '', UFCRM: '' });
 
-  const fetchDoctors = async (page = 1) => {
+  const fetchDoctors = async (page = 1, currentSort = sort) => {
     setLoading(true);
     try {
-      const response = await apiPHP.get(`/medicos?page=${page}&limit=10`);
+      const response = await apiPHP.get(`/medicos`, {
+        params: {
+          page,
+          limit: 10,
+          sort: currentSort.field,
+          order: currentSort.order
+        }
+      });
       setData(response.data.data);
       setPagination(response.data.pagination);
     } catch (error) {
@@ -34,19 +45,19 @@ const Doctors = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      let response;
       if (editingId) {
-        await apiPHP.put(`/medicos/${editingId}`, formData);
-        showToast(t.success_doctor);
+        response = await apiPHP.put(`/medicos/${editingId}`, formData);
       } else {
-        await apiPHP.post('/medicos', formData);
-        showToast(t.success_doctor);
+        response = await apiPHP.post('/medicos', formData);
       }
+      showToast(response.data.message);
       setShowModal(false);
       setEditingId(null);
       setFormData({ nome: '', CRM: '', UFCRM: '' });
       fetchDoctors();
     } catch (error) {
-      showToast('Erro ao processar solicitação');
+      showToast(error.response?.data?.message || 'Erro ao processar solicitação');
     }
   };
 
@@ -56,22 +67,48 @@ const Doctors = () => {
     setShowModal(true);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Deseja realmente excluir este médico?')) {
-      try {
-        await apiPHP.delete(`/medicos/${id}`);
-        showToast('Médico excluído com sucesso');
-        fetchDoctors();
-      } catch (error) {
-        showToast('Erro ao excluir médico');
-      }
+  const confirmDelete = (id) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    try {
+      const response = await apiPHP.delete(`/medicos/${deleteId}`);
+      showToast(response.data.message);
+      setShowDeleteModal(false);
+      fetchDoctors();
+    } catch (error) {
+      showToast('Erro ao excluir médico');
     }
   };
 
+  const handleSort = (field) => {
+    const newOrder = sort.field === field && sort.order === 'ASC' ? 'DESC' : 'ASC';
+    const newSort = { field, order: newOrder };
+    setSort(newSort);
+    fetchDoctors(1, newSort);
+  };
+
   const columns = [
-    { header: 'ID', accessor: 'id' },
-    { header: t.name, accessor: 'nome' },
-    { header: t.crm, accessor: 'CRM' },
+    { 
+      header: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('nome')}>
+          {t.name} 
+          {sort.field === 'nome' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
+        </div>
+      ), 
+      accessor: 'nome' 
+    },
+    { 
+      header: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('CRM')}>
+          {t.crm} 
+          {sort.field === 'CRM' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
+        </div>
+      ), 
+      accessor: 'CRM' 
+    },
     { header: t.uf, accessor: 'UFCRM' }
   ];
 
@@ -82,19 +119,21 @@ const Doctors = () => {
           <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>{t.doctors}</h2>
           <p style={{ color: 'var(--text-muted)' }}>{t.manage_doctors}</p>
         </div>
-        <button 
-          onClick={() => {
-            setEditingId(null);
-            setFormData({ nome: '', CRM: '', UFCRM: '' });
-            setShowModal(true);
-          }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
-            borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
-          }}
-        >
-          <Plus size={20} /> {t.add_doctor}
-        </button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button 
+            onClick={() => {
+              setEditingId(null);
+              setFormData({ nome: '', CRM: '', UFCRM: '' });
+              setShowModal(true);
+            }}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
+              borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
+            }}
+          >
+            <Plus size={20} /> {t.add_doctor}
+          </button>
+        </div>
       </header>
 
       <DataTable 
@@ -103,8 +142,14 @@ const Doctors = () => {
         pagination={pagination} 
         onPageChange={fetchDoctors} 
         onEdit={handleEdit}
-        onDelete={handleDelete}
+        onDelete={confirmDelete}
         loading={loading} 
+      />
+
+      <ConfirmModal 
+        isOpen={showDeleteModal} 
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
       />
 
       <AnimatePresence>
@@ -119,7 +164,7 @@ const Doctors = () => {
               className="glass"
               style={{ padding: '2.5rem', borderRadius: '24px', width: '100%', maxWidth: '450px' }}
             >
-              <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>{t.add_doctor}</h3>
+              <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>{editingId ? t.edit_doctor : t.add_doctor}</h3>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t.name}</label>

@@ -13,14 +13,19 @@ class MedicoRepository {
     }
 
     /**
-     * Busca médicos com paginação
+     * Busca médicos com paginação e ordenação
      */
-    public function findAll(int $page, int $limit) {
+    public function findAll(int $page, int $limit, string $sort = 'created_at', string $order = 'DESC') {
         $offset = ($page - 1) * $limit;
+
+        // Validar colunas permitidas para evitar SQL Injection no ORDER BY
+        $allowedSort = ['id', 'nome', 'CRM', 'UFCRM', 'created_at'];
+        $sort = in_array($sort, $allowedSort) ? $sort : 'created_at';
+        $order = (strtoupper($order) === 'ASC') ? 'ASC' : 'DESC';
 
         // Query para buscar dados
         $query = "SELECT id, nome, CRM, UFCRM FROM " . $this->table_name . " 
-                  ORDER BY created_at DESC 
+                  ORDER BY $sort $order 
                   LIMIT :limit OFFSET :offset";
 
         $stmt = $this->conn->prepare($query);

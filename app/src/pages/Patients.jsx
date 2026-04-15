@@ -1,23 +1,34 @@
 import React, { useState, useEffect } from 'react';
 import { apiNode } from '../services/api';
 import DataTable from '../components/DataTable';
-import { Plus } from 'lucide-react';
+import ConfirmModal from '../components/ConfirmModal';
+import { Plus, SortAsc, SortDesc } from 'lucide-react';
 import { useLanguage } from '../App';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const Patients = () => {
-  const { t, showToast } = useLanguage();
+  const { t, showToast, language } = useLanguage();
   const [data, setData] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteId, setDeleteId] = useState(null);
   const [editingId, setEditingId] = useState(null);
+  const [sort, setSort] = useState({ field: 'created_at', order: 'DESC' });
   const [formData, setFormData] = useState({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
 
-  const fetchPatients = async (page = 1) => {
+  const fetchPatients = async (page = 1, currentSort = sort) => {
     setLoading(true);
     try {
-      const response = await apiNode.get(`/pacientes?page=${page}&limit=10`);
+      const response = await apiNode.get(`/pacientes`, {
+        params: {
+          page,
+          limit: 10,
+          sort: currentSort.field,
+          order: currentSort.order
+        }
+      });
       setData(response.data.data);
       setPagination(response.data.pagination);
     } catch (error) {
@@ -34,13 +45,13 @@ const Patients = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      let response;
       if (editingId) {
-        await apiNode.put(`/pacientes/${editingId}`, formData);
-        showToast(t.success_patient);
+        response = await apiNode.put(`/pacientes/${editingId}`, formData);
       } else {
-        await apiNode.post('/pacientes', formData);
-        showToast(t.success_patient);
+        response = await apiNode.post('/pacientes', formData);
       }
+      showToast(response.data.message);
       setShowModal(false);
       setEditingId(null);
       setFormData({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
@@ -61,22 +72,49 @@ const Patients = () => {
     setShowModal(true);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm('Deseja realmente excluir este paciente?')) {
-      try {
-        await apiNode.delete(`/pacientes/${id}`);
-        showToast('Paciente excluído com sucesso');
-        fetchPatients();
-      } catch (error) {
-        showToast('Erro ao excluir paciente');
-      }
+  const confirmDelete = (id) => {
+    setDeleteId(id);
+    setShowDeleteModal(true);
+  };
+
+  const handleDelete = async () => {
+    try {
+      const response = await apiNode.delete(`/pacientes/${deleteId}`);
+      showToast(response.data.message);
+      setShowDeleteModal(false);
+      fetchPatients();
+    } catch (error) {
+      showToast('Erro ao excluir paciente');
     }
   };
 
+  const handleSort = (field) => {
+    const newOrder = sort.field === field && sort.order === 'ASC' ? 'DESC' : 'ASC';
+    const newSort = { field, order: newOrder };
+    setSort(newSort);
+    fetchPatients(1, newSort);
+  };
+
   const columns = [
-    { header: 'ID', accessor: 'id' },
-    { header: t.name, accessor: 'nome' },
-    { header: t.birth, accessor: 'dataNascimento' },
+    { 
+      header: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('nome')}>
+          {t.name} 
+          {sort.field === 'nome' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
+        </div>
+      ), 
+      accessor: 'nome' 
+    },
+    { 
+      header: (
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('dataNascimento')}>
+          {t.birth} 
+          {sort.field === 'dataNascimento' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
+        </div>
+      ), 
+      accessor: 'dataNascimento',
+      render: (row) => row.dataNascimento ? new Date(row.dataNascimento).toLocaleDateString(language === 'pt' ? 'pt-BR' : 'en-US', { timeZone: 'UTC' }) : '-'
+    },
     { header: t.card, accessor: 'carteirinha' },
     { header: t.cpf, accessor: 'cpf' }
   ];
@@ -88,19 +126,21 @@ const Patients = () => {
           <h2 style={{ fontSize: '1.875rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>{t.patients}</h2>
           <p style={{ color: 'var(--text-muted)' }}>{t.manage_patients}</p>
         </div>
-        <button 
-          onClick={() => {
-            setEditingId(null);
-            setFormData({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
-            setShowModal(true);
-          }}
-          style={{
-            display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
-            borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
-          }}
-        >
-          <Plus size={20} /> {t.add_patient}
-        </button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button 
+            onClick={() => {
+              setEditingId(null);
+              setFormData({ nome: '', dataNascimento: '', carteirinha: '', cpf: '' });
+              setShowModal(true);
+            }}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem',
+              borderRadius: '12px', backgroundColor: 'var(--accent)', color: '#000', fontWeight: 'bold'
+            }}
+          >
+            <Plus size={20} /> {t.add_patient}
+          </button>
+        </div>
       </header>
 
       <DataTable 
@@ -109,8 +149,14 @@ const Patients = () => {
         pagination={pagination} 
         onPageChange={fetchPatients} 
         onEdit={handleEdit}
-        onDelete={handleDelete}
+        onDelete={confirmDelete}
         loading={loading} 
+      />
+
+      <ConfirmModal 
+        isOpen={showDeleteModal} 
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
       />
 
       <AnimatePresence>
@@ -125,7 +171,7 @@ const Patients = () => {
               className="glass"
               style={{ padding: '2.5rem', borderRadius: '24px', width: '100%', maxWidth: '450px' }}
             >
-              <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>{t.add_patient}</h3>
+              <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>{editingId ? t.edit_patient : t.add_patient}</h3>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                   <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t.name}</label>

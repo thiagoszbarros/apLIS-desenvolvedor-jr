@@ -5,16 +5,17 @@ namespace App\Controllers;
 use App\Repositories\MedicoRepository;
 
 class MedicoController {
-    private $db;
     private $requestMethod;
     private $repository;
     private $userId;
+    private $translator;
 
-    public function __construct($db, $requestMethod, $userId = null) {
+    public function __construct($db, $requestMethod, $userId = null, $translator = null) {
         $this->db = $db;
         $this->requestMethod = $requestMethod;
         $this->repository = new MedicoRepository($db);
         $this->userId = $userId;
+        $this->translator = $translator;
     }
 
     public function processRequest() {
@@ -43,14 +44,16 @@ class MedicoController {
     }
 
     private function getAllMedicos() {
-        // Obter parâmetros de paginação da URL ou usar padrões
+        // Obter parâmetros da URL ou usar padrões
         $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+        $sort = isset($_GET['sort']) ? $_GET['sort'] : 'created_at';
+        $order = isset($_GET['order']) ? $_GET['order'] : 'DESC';
 
         if ($page < 1) $page = 1;
         if ($limit < 1) $limit = 10;
 
-        $result = $this->repository->findAll($page, $limit);
+        $result = $this->repository->findAll($page, $limit, $sort, $order);
 
         return [
             'status_code_header' => 'HTTP/1.1 200 OK',
@@ -71,7 +74,7 @@ class MedicoController {
             return [
                 'status_code_header' => 'HTTP/1.1 201 Created',
                 'body' => [
-                    'message' => 'Médico criado com sucesso',
+                    'message' => $this->translator->get('created'),
                     'id' => (int)$id
                 ]
             ];
@@ -79,7 +82,7 @@ class MedicoController {
 
         return [
             'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
-            'body' => ['message' => 'Erro ao criar médico']
+            'body' => ['message' => $this->translator->get('error')]
         ];
     }
 
@@ -97,13 +100,13 @@ class MedicoController {
         if ($this->repository->update($this->userId, $input)) {
             return [
                 'status_code_header' => 'HTTP/1.1 200 OK',
-                'body' => ['message' => 'Médico atualizado com sucesso']
+                'body' => ['message' => $this->translator->get('updated')]
             ];
         }
 
         return [
             'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
-            'body' => ['message' => 'Erro ao atualizar médico']
+            'body' => ['message' => $this->translator->get('error')]
         ];
     }
 
@@ -115,13 +118,13 @@ class MedicoController {
         if ($this->repository->delete($this->userId)) {
             return [
                 'status_code_header' => 'HTTP/1.1 200 OK',
-                'body' => ['message' => 'Médico excluído com sucesso']
+                'body' => ['message' => $this->translator->get('deleted')]
             ];
         }
 
         return [
             'status_code_header' => 'HTTP/1.1 500 Internal Server Error',
-            'body' => ['message' => 'Erro ao excluir médico']
+            'body' => ['message' => $this->translator->get('error')]
         ];
     }
 

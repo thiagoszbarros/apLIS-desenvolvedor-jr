@@ -46,6 +46,9 @@ if (isset($uri[4])) {
 }
 
 $requestMethod = $_SERVER["REQUEST_METHOD"];
+$acceptLanguage = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? 'pt';
 
-$controller = new MedicoController($db, $requestMethod, $userId);
+$translator = new \App\Services\TranslationService($acceptLanguage);
+
+$controller = new MedicoController($db, $requestMethod, $userId, $translator);
 $controller->processRequest();

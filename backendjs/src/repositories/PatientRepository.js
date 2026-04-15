@@ -1,11 +1,16 @@
 const db = require('../config/db');
 
 class PatientRepository {
-  async findAll(page, limit) {
+  async findAll(page, limit, sort = 'created_at', order = 'DESC') {
     const offset = (page - 1) * limit;
 
+    // Sanitização básica para order by
+    const allowedSort = ['id', 'nome', 'dataNascimento', 'carteirinha', 'cpf', 'created_at'];
+    const sortField = allowedSort.includes(sort) ? sort : 'created_at';
+    const sortOrder = order.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+
     const [rows] = await db.query(
-      'SELECT id, nome, dataNascimento, carteirinha, cpf FROM pacientes ORDER BY created_at DESC LIMIT ? OFFSET ?',
+      `SELECT id, nome, dataNascimento, carteirinha, cpf FROM pacientes ORDER BY ${sortField} ${sortOrder} LIMIT ? OFFSET ?`,
       [limit, offset]
     );
 
