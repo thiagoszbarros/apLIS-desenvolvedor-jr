@@ -1,2 +1,32 @@
-node_modules
-vendor
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+dist/
+build/
+
+# Local env (copy .env.example -> .env)
+.env
+.env.local
+!.env.example
+
+# Coverage and reports
+coverage/
+.phpunit.cache/
+.phpunit.result.cache
+playwright-report/
+test-results/
+
+# IDE / OS
+.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Planning doc (local only, nao faz parte do entregavel)
+PROMPT_MASTER.md
