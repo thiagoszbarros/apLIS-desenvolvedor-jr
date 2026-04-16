@@ -30,3 +30,6 @@ npm-debug.log*
 
 # Planning doc (local only, nao faz parte do entregavel)
 PROMPT_MASTER.md
+
+# Claude Code local settings
+.claude/settings.local.json
