@@ -91,23 +91,23 @@ const Doctors = () => {
   };
 
   const columns = [
-    { 
+    {
       header: (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('nome')}>
-          {t.name} 
+          {t.name}
           {sort.field === 'nome' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
         </div>
-      ), 
-      accessor: 'nome' 
+      ),
+      accessor: 'nome'
     },
-    { 
+    {
       header: (
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }} onClick={() => handleSort('CRM')}>
-          {t.crm} 
+          {t.crm}
           {sort.field === 'CRM' ? (sort.order === 'ASC' ? <SortAsc size={14} /> : <SortDesc size={14} />) : <SortAsc size={14} style={{ opacity: 0.2 }} />}
         </div>
-      ), 
-      accessor: 'CRM' 
+      ),
+      accessor: 'CRM'
     },
     { header: t.uf, accessor: 'UFCRM' }
   ];
@@ -120,7 +120,7 @@ const Doctors = () => {
           <p style={{ color: 'var(--text-muted)' }}>{t.manage_doctors}</p>
         </div>
         <div style={{ display: 'flex', gap: '1rem' }}>
-          <button 
+          <button
             onClick={() => {
               setEditingId(null);
               setFormData({ nome: '', CRM: '', UFCRM: '' });
@@ -136,18 +136,18 @@ const Doctors = () => {
         </div>
       </header>
 
-      <DataTable 
-        columns={columns} 
-        data={data} 
-        pagination={pagination} 
-        onPageChange={fetchDoctors} 
+      <DataTable
+        columns={columns}
+        data={data}
+        pagination={pagination}
+        onPageChange={fetchDoctors}
         onEdit={handleEdit}
         onDelete={confirmDelete}
-        loading={loading} 
+        loading={loading}
       />
 
-      <ConfirmModal 
-        isOpen={showDeleteModal} 
+      <ConfirmModal
+        isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDelete}
       />
@@ -159,7 +159,7 @@ const Doctors = () => {
             display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100,
             backdropFilter: 'blur(4px)'
           }}>
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
               className="glass"
               style={{ padding: '2.5rem', borderRadius: '24px', width: '100%', maxWidth: '450px' }}
@@ -167,36 +167,73 @@ const Doctors = () => {
               <h3 style={{ fontSize: '1.5rem', marginBottom: '1.5rem' }}>{editingId ? t.edit_doctor : t.add_doctor}</h3>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                  <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t.name}</label>
-                  <input 
-                    required 
-                    type="text" 
+                  <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                    {t.name}
+                  </label>
+
+                  <input
+                    required
+                    type="text"
                     value={formData.nome}
-                    onChange={(e) => setFormData({...formData, nome: e.target.value})}
-                    style={{ padding: '0.75rem 1rem', borderRadius: '12px', backgroundColor: 'var(--bg-main)', border: '1px solid var(--border)', color: '#fff' }}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const regex = /^[A-Za-zÀ-ÿ\s]*$/;
+
+                      if (regex.test(value)) {
+                        setFormData({ ...formData, nome: value });
+                      }
+                    }}
+                    style={{
+                      padding: '0.75rem 1rem',
+                      borderRadius: '12px',
+                      backgroundColor: 'var(--bg-main)',
+                      border: '1px solid var(--border)',
+                      color: '#fff'
+                    }}
                   />
                 </div>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                   <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t.crm}</label>
-                    <input 
-                      required 
-                      type="text" 
+                    <input
+                      required
+                      type="text"
                       value={formData.CRM}
-                      onChange={(e) => setFormData({...formData, CRM: e.target.value})}
+                      onChange={(e) => setFormData({ ...formData, CRM: e.target.value.replace(/\D/g, '') })}
                       style={{ padding: '0.75rem 1rem', borderRadius: '12px', backgroundColor: 'var(--bg-main)', border: '1px solid var(--border)', color: '#fff' }}
                     />
                   </div>
                   <div style={{ width: '80px', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{t.uf}</label>
-                    <input 
-                      required 
-                      type="text" 
-                      maxLength="2"
+                    <label style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                      {t.uf}
+                    </label>
+
+                    <select
+                      required
                       value={formData.UFCRM}
-                      onChange={(e) => setFormData({...formData, UFCRM: e.target.value.toUpperCase()})}
-                      style={{ padding: '0.75rem 1rem', borderRadius: '12px', backgroundColor: 'var(--bg-main)', border: '1px solid var(--border)', color: '#fff', textAlign: 'center' }}
-                    />
+                      onChange={(e) =>
+                        setFormData({ ...formData, UFCRM: e.target.value })
+                      }
+                      style={{
+                        padding: '0.75rem 1rem',
+                        borderRadius: '12px',
+                        backgroundColor: 'var(--bg-main)',
+                        border: '1px solid var(--border)',
+                        color: '#fff',
+                        textAlign: 'center'
+                      }}
+                    >
+                      <option value="">UF</option>
+                      {[
+                        'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+                        'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+                        'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+                      ].map((uf) => (
+                        <option key={uf} value={uf}>
+                          {uf}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>

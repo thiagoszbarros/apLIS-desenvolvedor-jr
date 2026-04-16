@@ -2,8 +2,6 @@
 
 namespace App\Models;
 
-use PDO;
-
 class Medico {
     private $conn;
     private $table_name = "medicos";

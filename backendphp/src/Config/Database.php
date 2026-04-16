@@ -6,10 +6,10 @@ use PDO;
 use PDOException;
 
 class Database {
-    private $host = "localhost";
+    private $host = "127.0.0.1";
     private $db_name = "aplis_challenge";
-    private $username = "root";
-    private $password = "";
+    private $username = "mysql";
+    private $password = "root";
     public $conn;
 
     public function getConnection() {

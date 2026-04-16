@@ -35,7 +35,7 @@ class PatientController {
       if (error.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({ error: t('duplicate_cpf') });
       }
-      res.status(500).json({ error: t('error') + ': ' + error.message });
+      res.status(500).json({ error: `${t('error')}: ${error.message}` });
     }
   }
 
@@ -46,6 +46,7 @@ class PatientController {
       const { nome, dataNascimento, carteirinha, cpf } = req.body;
 
       if (!nome || !cpf) {
+        // faltou a tradução aqui
         return res.status(422).json({ error: 'Campos nome e cpf são obrigatórios.' });
       }
 
@@ -60,7 +61,7 @@ class PatientController {
       if (error.code === 'ER_DUP_ENTRY') {
         return res.status(409).json({ error: t('duplicate_cpf') });
       }
-      res.status(500).json({ error: t('error') + ': ' + error.message });
+      res.status(500).json({ error: `${t('error')}: ${error.message}` });
     }
   }
 
@@ -76,7 +77,7 @@ class PatientController {
 
       res.json({ message: t('deleted') });
     } catch (error) {
-      res.status(500).json({ error: t('error') + ': ' + error.message });
+      res.status(500).json({ error: `${t('error')}: ${error.message}` });
     }
   }
 }
