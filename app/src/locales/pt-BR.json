@@ -1,0 +1,56 @@
+{
+  "app": {
+    "title": "apLIS"
+  },
+  "nav": {
+    "medicos": "Médicos",
+    "pacientes": "Pacientes"
+  },
+  "language": {
+    "pt": "Português",
+    "en": "Inglês",
+    "toggle": "Mudar idioma"
+  },
+  "medicos": {
+    "title": "Médicos",
+    "new": "Novo médico",
+    "edit": "Editar médico",
+    "emptyList": "Nenhum médico cadastrado.",
+    "deleteTitle": "Excluir médico?",
+    "deleteConfirm": "Esta ação não pode ser desfeita."
+  },
+  "pacientes": {
+    "title": "Pacientes",
+    "new": "Novo paciente",
+    "edit": "Editar paciente",
+    "emptyList": "Nenhum paciente cadastrado.",
+    "deleteTitle": "Excluir paciente?",
+    "deleteConfirm": "Esta ação não pode ser desfeita."
+  },
+  "fields": {
+    "nome": "Nome",
+    "crm": "CRM",
+    "ufCrm": "UF",
+    "cpf": "CPF",
+    "carteirinha": "Carteirinha",
+    "dataNascimento": "Data de nascimento"
+  },
+  "actions": {
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "confirm": "Confirmar"
+  },
+  "validation": {
+    "required": "Obrigatório",
+    "maxLength": "Tamanho máximo excedido",
+    "format": "Formato inválido"
+  },
+  "errors": {
+    "unexpected": "Erro inesperado",
+    "loadFailed": "Falha ao carregar dados",
+    "reload": "Recarregar"
+  },
+  "loading": "Carregando..."
+}

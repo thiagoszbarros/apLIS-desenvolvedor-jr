@@ -1,0 +1,56 @@
+{
+  "app": {
+    "title": "apLIS"
+  },
+  "nav": {
+    "medicos": "Doctors",
+    "pacientes": "Patients"
+  },
+  "language": {
+    "pt": "Portuguese",
+    "en": "English",
+    "toggle": "Change language"
+  },
+  "medicos": {
+    "title": "Doctors",
+    "new": "New doctor",
+    "edit": "Edit doctor",
+    "emptyList": "No doctors registered.",
+    "deleteTitle": "Delete doctor?",
+    "deleteConfirm": "This action cannot be undone."
+  },
+  "pacientes": {
+    "title": "Patients",
+    "new": "New patient",
+    "edit": "Edit patient",
+    "emptyList": "No patients registered.",
+    "deleteTitle": "Delete patient?",
+    "deleteConfirm": "This action cannot be undone."
+  },
+  "fields": {
+    "nome": "Name",
+    "crm": "CRM",
+    "ufCrm": "State",
+    "cpf": "CPF",
+    "carteirinha": "Membership card",
+    "dataNascimento": "Date of birth"
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm"
+  },
+  "validation": {
+    "required": "Required",
+    "maxLength": "Too long",
+    "format": "Invalid format"
+  },
+  "errors": {
+    "unexpected": "Unexpected error",
+    "loadFailed": "Failed to load data",
+    "reload": "Reload"
+  },
+  "loading": "Loading..."
+}
