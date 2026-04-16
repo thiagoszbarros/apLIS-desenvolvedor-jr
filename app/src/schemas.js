@@ -3,7 +3,11 @@ import { z } from 'zod'
 export const medicoSchema = z.object({
   nome: z.string().trim().min(1, 'required').max(120, 'maxLength'),
   crm: z.string().trim().regex(/^\d{4,20}$/, 'format'),
-  ufCrm: z.string().trim().regex(/^[A-Z]{2}$/, 'format'),
+  ufCrm: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]{2}$/, 'format')
+    .transform((v) => v.toUpperCase()),
 })
 
 export const pacienteSchema = z.object({
