@@ -1,0 +1,103 @@
+# Sobe o stack completo do teste técnico com um único comando.
+# 4 serviços: mysql + backend PHP + backend Node + frontend.
+# Todas as dependências usam `condition: service_healthy` — o frontend
+# só sobe depois que ambos os backends estão respondendo em /health.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: aplis-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test:
+        ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backendphp:
+    build:
+      context: ./backendphp
+      target: dev
+    container_name: aplis-backendphp
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE}
+    ports:
+      - "${PHP_PORT}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backendjs:
+    build:
+      context: ./backendjs
+      target: dev
+    container_name: aplis-backendjs
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      PORT: 3000
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE}
+    ports:
+      - "${NODE_PORT}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  app:
+    build:
+      context: ./app
+      target: dev
+    container_name: aplis-app
+    restart: unless-stopped
+    environment:
+      VITE_PHP_API_URL: ${VITE_PHP_API_URL}
+      VITE_NODE_API_URL: ${VITE_NODE_API_URL}
+    ports:
+      - "${APP_PORT}:5173"
+    depends_on:
+      backendphp:
+        condition: service_healthy
+      backendjs:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5173 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql-data:
