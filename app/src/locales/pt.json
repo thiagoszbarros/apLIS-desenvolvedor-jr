@@ -1,0 +1,49 @@
+{
+  "app": {
+    "title": "Desafio Fullstack"
+  },
+  "sidebar": {
+    "medicos": "Médicos",
+    "pacientes": "Pacientes"
+  },
+  "medicos": {
+    "title": "Médicos",
+    "nome": "Nome do Médico",
+    "crm": "Número do CRM",
+    "ufcrm": "UF do CRM (ex: SP)",
+    "subtitle": "Gerencie o cadastro de médicos",
+    "listTitle": "Médicos cadastrados ({{count}})",
+    "emptyStateText": "Nenhum médico cadastrado ainda.",
+    "emptyStateHelper": "Preencha o formulário para adicionar o primeiro médico.",
+    "created": "Médico criado com sucesso!",
+    "updated": "Médico atualizado com sucesso!",
+    "deleted": "Médico removido com sucesso!"
+  },
+  "pacientes": {
+    "title": "Pacientes",
+    "subtitle": "Gerencie o cadastro de pacientes",
+    "nome": "Nome do Paciente",
+    "dataNascimento": "Data de Nascimento",
+    "carteirinha": "Número da Carteirinha",
+    "cpf": "CPF",
+    "listTitle": "Pacientes cadastrados ({{count}})",
+    "emptyStateText": "Nenhum paciente cadastrado ainda.",
+    "emptyStateHelper": "Preencha o formulário para adicionar o primeiro paciente.",
+    "created": "Paciente criado com sucesso!",
+    "updated": "Paciente atualizado com sucesso!",
+    "deleted": "Paciente removido com sucesso!"
+  },
+  "common": {
+    "create": "Cadastrar",
+    "update": "Atualizar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Excluir",
+    "saving": "Salvando...",
+    "confirmDelete": "Confirma a exclusão deste registro?",
+    "successSave": "Salvo com sucesso!",
+    "successDelete": "Removido com sucesso!",
+    "errorSave": "Erro ao salvar. Tente novamente.",
+    "errorDelete": "Erro ao excluir. Tente novamente."
+  }
+}

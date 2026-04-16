@@ -1,5 +1,13 @@
 {
+    "name": "desafio-fullstack/backend-php",
+    "description": "Backend PHP MVC para desafio fullstack",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        }
+    },
     "require": {
-        "php": "^8.3"
+        "php": ">=8.0"
     }
 }

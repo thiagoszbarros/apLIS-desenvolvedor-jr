@@ -1,0 +1,7 @@
+{
+    "invalid_data": "Dados inválidos",
+    "paciente_created": "Paciente criado com sucesso",
+    "paciente_updated": "Paciente atualizado",
+    "paciente_deleted": "Paciente removido",
+    "cpf_duplicate": "CPF já cadastrado"
+}

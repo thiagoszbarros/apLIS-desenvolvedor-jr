@@ -1,0 +1,49 @@
+{
+  "app": {
+    "title": "Fullstack Challenge"
+  },
+  "sidebar": {
+    "medicos": "Doctors",
+    "pacientes": "Patients"
+  },
+  "medicos": {
+    "title": "Doctors",
+    "nome": "Name",
+    "crm": "CRM",
+    "ufcrm": "CRM State",
+    "subtitle": "Manage medical registrations",
+    "listTitle": "Registered doctors ({{count}})",
+    "emptyStateText": "No doctors registered yet.",
+    "emptyStateHelper": "Fill out the form to add the first doctor.",
+    "created": "Doctor created successfully!",
+    "updated": "Doctor updated successfully!",
+    "deleted": "Doctor deleted successfully!"
+  },
+  "pacientes": {
+    "title": "Patients",
+    "subtitle": "Manage patient registrations",
+    "nome": "Name",
+    "dataNascimento": "Date of Birth",
+    "carteirinha": "Insurance Card",
+    "cpf": "CPF",
+    "listTitle": "Registered patients ({{count}})",
+    "emptyStateText": "No patients registered yet.",
+    "emptyStateHelper": "Fill out the form to add the first patient.",
+    "created": "Patient created successfully!",
+    "updated": "Patient updated successfully!",
+    "deleted": "Patient deleted successfully!"
+  },
+  "common": {
+    "create": "Create",
+    "update": "Update",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "delete": "Delete",
+    "saving": "Saving...",
+    "confirmDelete": "Confirm deletion of this record?",
+    "successSave": "Saved successfully!",
+    "successDelete": "Deleted successfully!",
+    "errorSave": "Error saving. Please try again.",
+    "errorDelete": "Error deleting. Please try again."
+  }
+}
