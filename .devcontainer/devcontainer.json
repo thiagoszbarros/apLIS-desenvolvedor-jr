@@ -1,0 +1,28 @@
+{
+  "name": "apLIS - Teste Tecnico",
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "app",
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [3306, 3000, 8080, 5173],
+  "portsAttributes": {
+    "5173": { "label": "Frontend (Vite)", "onAutoForward": "notify" },
+    "3000": { "label": "Backend Node (/api/v1/pacientes)" },
+    "8080": { "label": "Backend PHP (/api/v1/medicos)" },
+    "3306": { "label": "MySQL" }
+  },
+  "postCreateCommand": "cp -n /workspace/.env.example /workspace/.env 2>/dev/null || true",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "bmewburn.vscode-intelephense-client",
+        "ms-playwright.playwright",
+        "EditorConfig.EditorConfig"
+      ]
+    }
+  }
+}
