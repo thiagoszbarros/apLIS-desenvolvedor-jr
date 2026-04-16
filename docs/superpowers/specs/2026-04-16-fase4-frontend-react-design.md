@@ -15,7 +15,8 @@ Entregar uma SPA em React 19 + Vite 8 (JavaScript puro) que consome `/api/v1/med
 ## Decisões de escopo
 
 - **CRUD completo no frontend** (não só listar + cadastrar). Adiciona rotas `/:id/editar` e ação de excluir por linha. Supera o mínimo da spec literal (`/medicos`, `/medicos/novo`, etc.) para demonstrar o CRUD exigido pelo edital de ponta a ponta.
-- **Estrutura híbrida** em `src/`: `pages/` e `components/ui/` (shadcn) como subpastas; demais arquivos (`api.js`, `services.js`, `i18n.js`, `schemas.js`, `utils.js`, `error-boundary.jsx`, `language-toggle.jsx`) consolidados na raiz. Reduz contagem de arquivos sem sacrificar legibilidade.
+- **Estilização com CSS puro**, sem Tailwind, sem shadcn/ui, sem Radix, sem styled-components. Um único arquivo `src/index.css` concentra reset, variáveis de cor, tipografia e classes globais do design system (`.btn`, `.btn-primary`, `.form-field`, `.data-table`, `.dialog-backdrop`, etc.). Componentes usam `className` referenciando essas classes. Decisão contradiz a stack travada do PROMPT_MASTER (que previa Tailwind v4 + shadcn/ui) — a escolha foi revertida a pedido do candidato após início da implementação, priorizando legibilidade júnior e menor superfície de dependências.
+- **Estrutura híbrida** em `src/`: `pages/` como subpasta; demais arquivos (`api.js`, `services.js`, `i18n.js`, `schemas.js`, `utils.js`, `error-boundary.jsx`, `language-toggle.jsx`, `app.jsx`, `index.css`) consolidados na raiz. Reduz contagem de arquivos sem sacrificar legibilidade.
 - **Erro de validação do servidor**: toast global (mensagem do envelope) + `setError` por campo via react-hook-form, mapeando `error.details[]`.
 - Sem hooks customizados, sem `lib/`, sem `hooks/`. Tudo é função top-level nos módulos consolidados.
 - Mantidos `@types/react` e `@types/react-dom` já presentes no `package.json` (não removidos).
@@ -24,25 +25,20 @@ Entregar uma SPA em React 19 + Vite 8 (JavaScript puro) que consome `/api/v1/med
 
 ```
 app/
-├── components.json               # shadcn em modo JS (tsx: false)
 ├── jsconfig.json                 # alias "@/*" → "./src/*"
-├── tailwind.config.js
-├── postcss.config.js
-├── vite.config.js                # adicionar @tailwindcss/vite, alias @, bloco test
+├── vite.config.js                # plugin react, alias @, bloco test
 ├── index.html                    # lang="pt-br"
 ├── src/
-│   ├── main.jsx                  # Router + QueryClient + I18n + ErrorBoundary + Sonner
-│   ├── app.jsx                   # Layout com Sidebar + <Outlet/>
+│   ├── main.jsx                  # Router + QueryClient + I18n + ErrorBoundary + Toaster
+│   ├── app.jsx                   # Layout com sidebar + <Outlet/>
 │   ├── api.js                    # Axios apiPhp e apiNode + interceptor Accept-Language
 │   ├── services.js               # list/get/create/update/delete para ambas entidades
 │   ├── i18n.js                   # init do react-i18next (pt-BR default, en)
 │   ├── schemas.js                # Zod: medicoSchema, pacienteSchema
 │   ├── utils.js                  # formatCpf, validateCrm
-│   ├── error-boundary.jsx        # ErrorBoundary de classe (React ainda não tem hook)
+│   ├── error-boundary.jsx        # ErrorBoundary de classe
 │   ├── language-toggle.jsx       # PT | EN no header da sidebar
-│   ├── index.css                 # tailwind base
-│   ├── components/
-│   │   └── ui/                   # shadcn gerado (button, input, label, table, dialog, alert-dialog, sidebar, sonner)
+│   ├── index.css                 # reset + classes globais do design system
 │   ├── pages/
 │   │   ├── medicos-list.jsx
 │   │   ├── medico-form.jsx       # reusado para create e edit (prop mode)
@@ -87,7 +83,7 @@ app/
 4. Sucesso: toast + navigate + invalidate da lista e do `['medicos', id]`.
 
 ### Exclusão
-1. Botão "Excluir" na linha abre `AlertDialog` (shadcn) com confirmação.
+1. Botão "Excluir" na linha abre um dialog próprio (`role="alertdialog"`, backdrop + conteúdo centrado) com confirmação.
 2. Confirmar dispara DELETE.
 3. Sucesso: toast + invalidate da lista.
 4. Erro: toast global via handler do `MutationCache`.
@@ -153,8 +149,7 @@ Pacientes não precisam de tradução — o mapeamento é 1:1.
 
 1. `src/i18n.js` inicializa `react-i18next` com `pt-BR` como default e `en` como alternativa. `LanguageDetector` lê `navigator.language` na primeira visita.
 2. `LanguageToggle` chama `i18n.changeLanguage(lang)`.
-3. Um efeito no `main.jsx` sincroniza `i18n.language` com `apiPhp.defaults.headers['Accept-Language']` e `apiNode.defaults.headers['Accept-Language']`. Alternativa equivalente: o próprio interceptor de request lê `i18n.language` a cada request — opção escolhida para não depender de efeito imperativo.
-4. Próximos requests saem com o header correto; mensagens das APIs voltam no idioma atual.
+3. O interceptor de request em `api.js` lê `i18n.language` a cada request e injeta `Accept-Language`. Assim, qualquer mudança de idioma reflete nas próximas chamadas sem efeito imperativo adicional.
 
 ### Conteúdo dos locales
 
@@ -164,18 +159,31 @@ Chaves mínimas por locale:
 - `pacientes.*` (idem)
 - `fields.nome`, `fields.crm`, `fields.ufCrm`, `fields.cpf`, `fields.carteirinha`, `fields.dataNascimento`
 - `actions.save`, `actions.cancel`, `actions.confirm`
-- `validation.*.required`, `validation.*.format`, `validation.*.maxLength` (espelha chaves do backend)
-- `errors.unexpected`, `errors.loadFailed`
+- `validation.required`, `validation.maxLength`, `validation.format`
+- `errors.unexpected`, `errors.loadFailed`, `errors.reload`
+- `loading`
 
 ## Layout e acessibilidade
 
-- Sidebar (shadcn `Sidebar`) com:
-  - Header: título da aplicação + `LanguageToggle`.
-  - Body: `NavLink`s para `/medicos` e `/pacientes`.
-- Lista: `Table` (shadcn) com `aria-label`, thead traduzido, tbody com linhas e botões "Editar"/"Excluir".
-- Form: `Label htmlFor` em todos os campos. Mensagens de erro com `role="alert"` ou via `aria-describedby`.
+- Layout em grid `240px 1fr` com `<aside>` de sidebar fixa e `<main>` rolável.
+- Sidebar header contém título + `LanguageToggle` (botões `aria-pressed`).
+- Sidebar body com `<nav>` de `NavLink`s para `/medicos` e `/pacientes`. Estado ativo via CSS (`.nav-link.active`).
+- Lista: `<table class="data-table">` com `aria-label`, thead traduzido, tbody com linhas e botões "Editar" (link) e "Excluir" (button).
+- Form: `<label htmlFor>` em todos os campos. Mensagens de erro com `role="alert"`.
 - Sem `<div onClick>` em ações principais — sempre `<button>`.
 - ErrorBoundary no root: fallback com mensagem i18n + botão "Recarregar".
+- Dialogs: `role="alertdialog"` + `aria-modal="true"` + `aria-labelledby` apontando para o título interno; fecha clicando fora ou em "Cancelar".
+
+## Design system em CSS
+
+O arquivo `src/index.css` concentra:
+
+- Reset leve (`box-sizing`, margens, altura 100% no `html/body/#root`).
+- Tipografia (`font-family` system-ui, tamanho base).
+- Paleta em custom properties (`--color-bg`, `--color-surface`, `--color-text`, `--color-muted`, `--color-primary`, `--color-primary-text`, `--color-danger`, `--color-border`).
+- Classes utilitárias do design system: `.app-layout`, `.sidebar`, `.sidebar-header`, `.sidebar-nav`, `.main-content`, `.nav-link` (com `.active`), `.lang-toggle`, `.lang-toggle-btn` (com `aria-pressed="true"`), `.page-header`, `.page-title`, `.btn`/`.btn-primary`/`.btn-secondary`/`.btn-danger`/`.btn-link`/`.btn-link-danger`, `.form`/`.form-field`/`.form-label`/`.form-input`/`.form-error`/`.form-actions`/`.uppercase-input`, `.data-table` (com caption visualmente oculta e coluna `.actions` alinhada à direita), `.dialog-backdrop`/`.dialog`/`.dialog-title`/`.dialog-message`/`.dialog-actions`, `.empty-state`, `.error-banner`.
+
+Não há CSS-in-JS, CSS modules nem Tailwind. Qualquer estilização pontual feita inline usa `style={{}}` com moderação — prioridade é declarar a classe em `index.css`.
 
 ## Testes
 
@@ -199,9 +207,9 @@ Chaves mínimas por locale:
 
 2. **`language-toggle.test.jsx`**
    - Renderiza `<LanguageToggle>` dentro de `I18nextProvider`.
-   - Seleção inicial: PT (`getByRole('button', { pressed: true })` ou texto equivalente).
-   - `userEvent.click(getByRole('button', { name: /en/i }))`.
-   - Espera texto traduzido mudar (ex.: `getByText('Doctors')` visível, `queryByText('Médicos')` null).
+   - Seleção inicial: PT (botão correspondente com `aria-pressed="true"`).
+   - `userEvent.click` no botão de EN.
+   - Espera texto traduzido mudar.
 
 3. **`medico-form.test.jsx`**
    - Mock `createMedico` com `vi.fn().mockResolvedValue({ id: 1, nome: 'X', crm: '12345', ufCrm: 'CE' })`.
@@ -210,7 +218,7 @@ Chaves mínimas por locale:
    - `userEvent.type(getByLabelText('CRM'), '12345')`.
    - `userEvent.type(getByLabelText('UF'), 'CE')`.
    - `userEvent.click(getByRole('button', { name: /salvar/i }))`.
-   - `expect(createMedico).toHaveBeenCalledWith({ nome: 'Abner', crm: '12345', ufCrm: 'CE' })`. O mock é do `createMedico` exportado pelo `services.js`, então o assert usa camelCase interno (a tradução para `CRM`/`UFCRM` acontece dentro do service, não é testada aqui).
+   - `expect(createMedico).toHaveBeenCalledWith({ nome: 'Abner', crm: '12345', ufCrm: 'CE' })`. O mock é do `createMedico` exportado pelo `services.js` — a tradução para `CRM`/`UFCRM` acontece dentro do service, não é testada aqui.
    - Toast de sucesso visível: `await findByText(/criado com sucesso/i)`.
 
 ### Regras de seletores
@@ -233,12 +241,6 @@ Chaves mínimas por locale:
 - `i18next` ^23
 - `i18next-browser-languagedetector` ^7
 - `sonner` ^1
-- `tailwindcss` ^4
-- `@tailwindcss/vite` ^4
-- `class-variance-authority`
-- `clsx`
-- `tailwind-merge`
-- `lucide-react`
 
 ### Adicionar a `devDependencies`
 
@@ -252,13 +254,9 @@ Chaves mínimas por locale:
 
 - `@types/react`, `@types/react-dom` — já presentes no `package.json`; não serão removidos como parte da Fase 4.
 
-### shadcn/ui
+### Fora do escopo
 
-Instalação via `npx shadcn@latest init` (respondendo "No" a TypeScript) e depois:
-```
-npx shadcn@latest add button input label table dialog alert-dialog sidebar sonner
-```
-Gera arquivos em `src/components/ui/`.
+- Tailwind CSS, shadcn/ui, Radix (via CLI shadcn), class-variance-authority, clsx, tailwind-merge, lucide-react. Nenhum desses entra no projeto.
 
 ## Docker e devcontainer
 

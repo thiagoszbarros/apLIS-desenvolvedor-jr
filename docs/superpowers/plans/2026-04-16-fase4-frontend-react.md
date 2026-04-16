@@ -2,33 +2,24 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Construir a SPA do apLIS em React 19 + Vite 8 (JavaScript puro) com CRUD completo de médicos (API PHP) e pacientes (API Node), sidebar persistente, toggle i18n PT/EN sincronizado com as APIs, e testes unitários/componente cobrindo os 3 casos mínimos da spec.
+**Goal:** Construir a SPA do apLIS em React 19 + Vite 8 (JavaScript puro, CSS puro) com CRUD completo de médicos (API PHP) e pacientes (API Node), sidebar persistente, toggle i18n PT/EN sincronizado com as APIs, e testes unitários/componente cobrindo os 3 casos mínimos da spec.
 
-**Architecture:** SPA client-side com TanStack Query para estado de servidor, react-hook-form + Zod para forms, react-router-dom para rotas, react-i18next para idioma, axios para HTTP com interceptor que injeta `Accept-Language` e normaliza erros do envelope `{ error: { code, message, details } }`. A camada `services.js` traduz `crm`/`ufCrm` ↔ `CRM`/`UFCRM` para isolar o frontend da convenção maiúscula do backend PHP.
+**Architecture:** SPA client-side com TanStack Query para estado de servidor, react-hook-form + Zod para forms, react-router-dom para rotas, react-i18next para idioma, axios para HTTP com interceptor que injeta `Accept-Language` e normaliza erros do envelope `{ error: { code, message, details } }`. Estilização em CSS puro via `src/index.css` (reset + classes globais do design system). A camada `services.js` traduz `crm`/`ufCrm` ↔ `CRM`/`UFCRM` para isolar o frontend da convenção maiúscula do backend PHP.
 
-**Tech Stack:** React 19, Vite 8, TailwindCSS v4, shadcn/ui (JS mode), react-router-dom v6, @tanstack/react-query v5, axios, react-hook-form + @hookform/resolvers, zod, react-i18next + i18next, sonner, Vitest + @testing-library/react + happy-dom.
+**Tech Stack:** React 19, Vite 8, CSS puro (sem Tailwind, sem shadcn, sem Radix), react-router-dom v6, @tanstack/react-query v5, axios, react-hook-form + @hookform/resolvers, zod, react-i18next + i18next, sonner, Vitest + @testing-library/react + happy-dom.
 
 **Diretório de trabalho:** todas as operações acontecem em `app/` salvo quando explicitado.
 
 ---
 
-## Task 1: Instalar Tailwind v4 e configurar alias
+## Task 1: Alias `@` e design system em CSS puro
 
 **Files:**
-- Modify: `app/package.json`
 - Create: `app/jsconfig.json`
 - Modify: `app/vite.config.js`
 - Modify: `app/src/index.css`
 
-- [ ] **Step 1: Instalar dependências do Tailwind v4**
-
-Run (em `app/`):
-```bash
-npm install tailwindcss@^4 @tailwindcss/vite@^4
-```
-Expected: `package.json` ganha `tailwindcss` e `@tailwindcss/vite` em `dependencies`, `package-lock.json` atualizado.
-
-- [ ] **Step 2: Criar `app/jsconfig.json` com alias `@/*`**
+- [ ] **Step 1: Criar `app/jsconfig.json` com alias `@/*`**
 
 ```json
 {
@@ -42,17 +33,16 @@ Expected: `package.json` ganha `tailwindcss` e `@tailwindcss/vite` em `dependenc
 }
 ```
 
-- [ ] **Step 3: Atualizar `app/vite.config.js` para incluir o plugin Tailwind e o alias `@`**
+- [ ] **Step 2: Atualizar `app/vite.config.js` para incluir o alias `@` e fixar host/porta**
 
 Substitua o conteúdo de `app/vite.config.js` por:
 ```js
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -65,13 +55,28 @@ export default defineConfig({
 })
 ```
 
-- [ ] **Step 4: Substituir `app/src/index.css` por base Tailwind v4**
+- [ ] **Step 3: Substituir `app/src/index.css` pelo reset + design system**
 
 ```css
-@import "tailwindcss";
-
 :root {
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text: #0f172a;
+  --color-muted: #64748b;
+  --color-primary: #0f172a;
+  --color-primary-text: #ffffff;
+  --color-danger: #dc2626;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-sidebar-bg: #f1f5f9;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 html, body, #root {
@@ -80,128 +85,301 @@ html, body, #root {
 
 body {
   margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+.app-layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.sidebar {
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-sidebar-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sidebar-title {
+  font-weight: 600;
+}
+
+.sidebar-nav {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.nav-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: inherit;
+}
+
+.nav-link:hover {
+  background: var(--color-border-subtle);
+}
+
+.nav-link.active {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.main-content {
+  padding: 1.5rem;
+  overflow: auto;
+}
+
+.lang-toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.lang-toggle-btn {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lang-toggle-btn[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  border-color: var(--color-primary);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.btn {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--color-border);
+  color: inherit;
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: var(--color-primary-text);
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  margin-right: 0.5rem;
+}
+
+.btn-link-danger {
+  color: var(--color-danger);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.form-label {
+  font-size: 0.875rem;
+}
+
+.form-input {
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.form-error {
+  font-size: 0.875rem;
+  color: var(--color-danger);
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.uppercase-input {
+  text-transform: uppercase;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.data-table td.actions {
+  text-align: right;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.dialog {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  max-width: 24rem;
+  width: 100%;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15);
+}
+
+.dialog-title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.dialog-message {
+  margin-bottom: 1rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.empty-state {
+  color: var(--color-muted);
+}
+
+.error-banner {
+  color: var(--color-danger);
+}
+
+.error-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
 }
 ```
 
-- [ ] **Step 5: Verificar build local**
+- [ ] **Step 4: Verificar build local**
 
 Run (em `app/`):
 ```bash
 npm run build
 ```
-Expected: build conclui sem erro. Aviso de chunks grandes é aceitável.
+Expected: build conclui sem erro.
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add app/package.json app/package-lock.json app/jsconfig.json app/vite.config.js app/src/index.css
-git commit -m "feat(app): add tailwindcss v4 and @ path alias"
+git add app/jsconfig.json app/vite.config.js app/src/index.css
+git commit -m "feat(app): add jsconfig alias and plain-css design system"
 ```
 
 ---
 
-## Task 2: Instalar shadcn/ui e gerar componentes
-
-**Files:**
-- Create: `app/components.json`
-- Create: `app/src/lib/utils.js` (shadcn convenção — exporta `cn()`)
-- Create: `app/src/components/ui/button.jsx`
-- Create: `app/src/components/ui/input.jsx`
-- Create: `app/src/components/ui/label.jsx`
-- Create: `app/src/components/ui/table.jsx`
-- Create: `app/src/components/ui/dialog.jsx`
-- Create: `app/src/components/ui/alert-dialog.jsx`
-- Create: `app/src/components/ui/sidebar.jsx`
-- Create: `app/src/components/ui/sonner.jsx`
-- Create: `app/src/components/ui/sheet.jsx` (dependência do sidebar)
-- Create: `app/src/components/ui/separator.jsx` (dependência do sidebar)
-- Create: `app/src/components/ui/tooltip.jsx` (dependência do sidebar)
-- Create: `app/src/components/ui/skeleton.jsx` (dependência do sidebar)
-- Create: `app/src/components/ui/input-otp.jsx` (não usado — delete se shadcn CLI não gerar)
-- Modify: `app/src/index.css` (shadcn injeta variáveis CSS)
-
-> Nota: a lista exata de arquivos gerados depende do shadcn CLI. O objetivo desta task é rodar o CLI e aceitar o que ele produzir.
-
-- [ ] **Step 1: Instalar deps de runtime exigidas pelos componentes shadcn**
-
-Run (em `app/`):
-```bash
-npm install class-variance-authority clsx tailwind-merge lucide-react
-```
-
-- [ ] **Step 2: Inicializar shadcn em modo JS com defaults**
-
-Run (em `app/`):
-```bash
-npx shadcn@latest init --yes --defaults --base-color slate
-```
-Expected: cria `components.json` com `"tsx": false`, cria `src/lib/utils.js` com a função `cn()`, atualiza `src/index.css` com variáveis de tema (`:root` e `.dark`).
-
-Se o CLI reclamar de modo TS, abra `components.json` e confirme:
-```json
-{
-  "tsx": false,
-  "rsc": false,
-  "tailwind": {
-    "config": "",
-    "css": "src/index.css",
-    "baseColor": "slate",
-    "cssVariables": true
-  },
-  "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
-  }
-}
-```
-
-- [ ] **Step 3: Adicionar os componentes shadcn usados**
-
-Run (em `app/`):
-```bash
-npx shadcn@latest add button input label table dialog alert-dialog sidebar sonner --yes
-```
-Expected: gera arquivos em `src/components/ui/`. Alguns componentes (sheet, separator, tooltip, skeleton) entram como dependências do sidebar.
-
-- [ ] **Step 4: Instalar deps adicionais puxadas pelos componentes**
-
-Run (em `app/`):
-```bash
-npm install @radix-ui/react-dialog @radix-ui/react-alert-dialog @radix-ui/react-label @radix-ui/react-slot @radix-ui/react-tooltip @radix-ui/react-separator sonner
-```
-> As deps podem já ter sido adicionadas pelo CLI — este passo garante o estado final.
-
-- [ ] **Step 5: Confirmar build**
-
-Run (em `app/`):
-```bash
-npm run build
-```
-Expected: build passa. Se houver erro de import não resolvido, instale a dep correspondente e retente.
-
-- [ ] **Step 6: Commit**
-
-```bash
-git add app/components.json app/src/lib app/src/components app/src/index.css app/package.json app/package-lock.json
-git commit -m "feat(app): add shadcn/ui components (button, input, table, dialog, sidebar, sonner)"
-```
-
----
-
-## Task 3: Instalar deps de runtime da aplicação
+## Task 2: Instalar deps de runtime da aplicação
 
 **Files:**
 - Modify: `app/package.json`
 - Modify: `app/package-lock.json`
 
-- [ ] **Step 1: Instalar router, TanStack Query, axios, react-hook-form, Zod, i18next**
+- [ ] **Step 1: Instalar router, TanStack Query, axios, react-hook-form, Zod, i18next, sonner**
 
 Run (em `app/`):
 ```bash
-npm install react-router-dom@^6 @tanstack/react-query@^5 axios@^1 react-hook-form@^7 @hookform/resolvers@^3 zod@^3 react-i18next@^14 i18next@^23 i18next-browser-languagedetector@^7
+npm install react-router-dom@^6 @tanstack/react-query@^5 axios@^1 react-hook-form@^7 @hookform/resolvers@^3 zod@^3 react-i18next@^14 i18next@^23 i18next-browser-languagedetector@^7 sonner@^1
 ```
 Expected: `dependencies` ganha todas as libs. `package-lock.json` atualizado.
 
@@ -211,18 +389,18 @@ Run (em `app/`):
 ```bash
 npm run dev
 ```
-Abra `http://localhost:5173` — deve mostrar a página padrão do Vite (vai ser substituída). Ctrl+C pra parar.
+Abra `http://localhost:5173` — deve mostrar a página padrão do Vite (será substituída adiante). Ctrl+C pra parar.
 
 - [ ] **Step 3: Commit**
 
 ```bash
 git add app/package.json app/package-lock.json
-git commit -m "feat(app): add runtime deps (router, tanstack query, axios, rhf, zod, i18next)"
+git commit -m "feat(app): add runtime deps (router, tanstack query, axios, rhf, zod, i18next, sonner)"
 ```
 
 ---
 
-## Task 4: Configurar Vitest e deps de teste
+## Task 3: Configurar Vitest e deps de teste
 
 **Files:**
 - Modify: `app/package.json`
@@ -255,11 +433,10 @@ Atualize o arquivo (acrescentando `test` dentro de `defineConfig`):
 ```js
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -300,7 +477,7 @@ git commit -m "chore(app): configure vitest with happy-dom and testing-library"
 
 ---
 
-## Task 5: Utilitários puros com TDD (`formatCpf`, `validateCrm`)
+## Task 4: Utilitários puros com TDD (`formatCpf`, `validateCrm`)
 
 **Files:**
 - Create: `app/tests/utils.test.js`
@@ -389,7 +566,7 @@ Run (em `app/`):
 ```bash
 npm run test -- tests/utils.test.js
 ```
-Expected: todos os testes passam (11/11 ou similar — conte pelos `it` acima).
+Expected: todos os testes passam.
 
 - [ ] **Step 5: Commit**
 
@@ -400,7 +577,7 @@ git commit -m "feat(app): add formatCpf and validateCrm utilities"
 
 ---
 
-## Task 6: Inicializar i18n e escrever locales
+## Task 5: Inicializar i18n e escrever locales
 
 **Files:**
 - Create: `app/src/locales/pt-BR.json`
@@ -568,7 +745,7 @@ git commit -m "feat(app): add i18n init with pt-BR and en locales"
 
 ---
 
-## Task 7: Schemas Zod espelhando os backends
+## Task 6: Schemas Zod espelhando os backends
 
 **Files:**
 - Create: `app/src/schemas.js`
@@ -607,7 +784,7 @@ git commit -m "feat(app): add zod schemas for medico and paciente forms"
 
 ---
 
-## Task 8: Camada HTTP (`api.js`) e serviços (`services.js`)
+## Task 7: Camada HTTP (`api.js`) e serviços (`services.js`)
 
 **Files:**
 - Create: `app/src/api.js`
@@ -730,8 +907,6 @@ export async function deletePaciente(id) {
 }
 ```
 
-> O `listMedicos`/`listPacientes` lida tanto com `res.data === array` (formato atual) quanto `res.data.data === array` (caso o backend mude). Evita fragilidade a pequenas variações de envelope.
-
 - [ ] **Step 3: Commit**
 
 ```bash
@@ -741,7 +916,7 @@ git commit -m "feat(app): add axios layer and CRUD services for medicos and paci
 
 ---
 
-## Task 9: ErrorBoundary de raiz
+## Task 8: ErrorBoundary de raiz
 
 **Files:**
 - Create: `app/src/error-boundary.jsx`
@@ -770,13 +945,9 @@ class ErrorBoundary extends Component {
     if (!this.state.hasError) return this.props.children
     const { t } = this.props
     return (
-      <div role="alert" className="min-h-screen flex flex-col items-center justify-center gap-4 p-8">
-        <h1 className="text-xl font-semibold">{t('errors.unexpected')}</h1>
-        <button
-          type="button"
-          className="px-4 py-2 rounded border"
-          onClick={() => window.location.reload()}
-        >
+      <div role="alert" className="error-screen">
+        <h1>{t('errors.unexpected')}</h1>
+        <button type="button" className="btn btn-secondary" onClick={() => window.location.reload()}>
           {t('errors.reload')}
         </button>
       </div>
@@ -796,7 +967,7 @@ git commit -m "feat(app): add root error boundary with i18n fallback"
 
 ---
 
-## Task 10: Language toggle com TDD
+## Task 9: Language toggle com TDD
 
 **Files:**
 - Create: `app/tests/language-toggle.test.jsx`
@@ -847,8 +1018,6 @@ describe('LanguageToggle', () => {
 })
 ```
 
-> Nota: o último assert usa `english` porque após trocar o idioma, `t('language.en')` em en.json retorna `"English"`.
-
 - [ ] **Step 2: Rodar o teste para confirmar que falha**
 
 Run (em `app/`):
@@ -872,17 +1041,14 @@ export default function LanguageToggle() {
   const current = i18n.language?.startsWith('en') ? 'en' : 'pt-BR'
 
   return (
-    <div role="group" aria-label={t('language.toggle')} className="flex gap-1">
+    <div role="group" aria-label={t('language.toggle')} className="lang-toggle">
       {LANGS.map((lang) => (
         <button
           key={lang.code}
           type="button"
           aria-pressed={current === lang.code}
           onClick={() => i18n.changeLanguage(lang.code)}
-          className={
-            'px-2 py-1 text-xs rounded border ' +
-            (current === lang.code ? 'bg-slate-900 text-white' : 'bg-transparent')
-          }
+          className="lang-toggle-btn"
         >
           {t(lang.key)}
         </button>
@@ -909,7 +1075,7 @@ git commit -m "feat(app): add language toggle with accessible aria-pressed butto
 
 ---
 
-## Task 11: Layout principal com sidebar
+## Task 10: Layout principal com sidebar
 
 **Files:**
 - Create: `app/src/app.jsx`
@@ -923,26 +1089,24 @@ import LanguageToggle from './language-toggle'
 
 export default function App() {
   const { t } = useTranslation()
-  const navBase = 'block px-3 py-2 rounded hover:bg-slate-100'
-  const navActive = 'bg-slate-900 text-white hover:bg-slate-800'
 
   return (
-    <div className="min-h-screen grid grid-cols-[240px_1fr]">
-      <aside className="border-r bg-slate-50 flex flex-col">
-        <header className="p-4 border-b flex items-center justify-between">
-          <span className="font-semibold">{t('app.title')}</span>
+    <div className="app-layout">
+      <aside className="sidebar">
+        <header className="sidebar-header">
+          <span className="sidebar-title">{t('app.title')}</span>
           <LanguageToggle />
         </header>
-        <nav className="p-3 flex flex-col gap-1" aria-label={t('app.title')}>
-          <NavLink to="/medicos" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>
+        <nav className="sidebar-nav" aria-label={t('app.title')}>
+          <NavLink to="/medicos" className="nav-link">
             {t('nav.medicos')}
           </NavLink>
-          <NavLink to="/pacientes" className={({ isActive }) => `${navBase} ${isActive ? navActive : ''}`}>
+          <NavLink to="/pacientes" className="nav-link">
             {t('nav.pacientes')}
           </NavLink>
         </nav>
       </aside>
-      <main className="p-6 overflow-auto">
+      <main className="main-content">
         <Outlet />
       </main>
     </div>
@@ -950,7 +1114,7 @@ export default function App() {
 }
 ```
 
-> O sidebar shadcn (`Sidebar`) tem overhead de provider/collapsible que não é necessário para 2 itens. Um layout `grid` com `<aside>` custom é mais enxuto. Os componentes shadcn (sidebar.jsx etc.) ficam disponíveis caso uma Fase futura precise, mas não são usados aqui.
+> `NavLink` do react-router-dom adiciona automaticamente a classe `active` quando a rota bate, por isso `.nav-link.active` no CSS.
 
 - [ ] **Step 2: Commit**
 
@@ -961,7 +1125,7 @@ git commit -m "feat(app): add main layout with persistent sidebar and language t
 
 ---
 
-## Task 12: Página de lista de médicos
+## Task 11: Página de lista de médicos
 
 **Files:**
 - Create: `app/src/pages/medicos-list.jsx`
@@ -994,49 +1158,45 @@ export default function MedicosList() {
   })
 
   if (isLoading) return <p>{t('loading')}</p>
-  if (isError) return <p role="alert">{t('errors.loadFailed')}</p>
+  if (isError) return <p role="alert" className="error-banner">{t('errors.loadFailed')}</p>
 
   const rows = data ?? []
 
   return (
     <section>
-      <header className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-semibold">{t('medicos.title')}</h1>
-        <button
-          type="button"
-          className="px-3 py-2 rounded bg-slate-900 text-white"
-          onClick={() => navigate('/medicos/novo')}
-        >
+      <header className="page-header">
+        <h1 className="page-title">{t('medicos.title')}</h1>
+        <button type="button" className="btn btn-primary" onClick={() => navigate('/medicos/novo')}>
           {t('medicos.new')}
         </button>
       </header>
 
       {rows.length === 0 ? (
-        <p>{t('medicos.emptyList')}</p>
+        <p className="empty-state">{t('medicos.emptyList')}</p>
       ) : (
-        <table className="w-full border-collapse" aria-label={t('medicos.title')}>
-          <caption className="sr-only">{t('medicos.title')}</caption>
+        <table className="data-table" aria-label={t('medicos.title')}>
+          <caption>{t('medicos.title')}</caption>
           <thead>
-            <tr className="text-left border-b">
-              <th className="py-2">{t('fields.nome')}</th>
-              <th className="py-2">{t('fields.crm')}</th>
-              <th className="py-2">{t('fields.ufCrm')}</th>
-              <th className="py-2" />
+            <tr>
+              <th>{t('fields.nome')}</th>
+              <th>{t('fields.crm')}</th>
+              <th>{t('fields.ufCrm')}</th>
+              <th aria-hidden="true" />
             </tr>
           </thead>
           <tbody>
             {rows.map((m) => (
-              <tr key={m.id} className="border-b">
-                <td className="py-2">{m.nome}</td>
-                <td className="py-2">{m.crm}</td>
-                <td className="py-2">{m.ufCrm}</td>
-                <td className="py-2 text-right">
-                  <Link to={`/medicos/${m.id}/editar`} className="mr-2 underline">
+              <tr key={m.id}>
+                <td>{m.nome}</td>
+                <td>{m.crm}</td>
+                <td>{m.ufCrm}</td>
+                <td className="actions">
+                  <Link to={`/medicos/${m.id}/editar`} className="btn-link">
                     {t('actions.edit')}
                   </Link>
                   <button
                     type="button"
-                    className="text-red-600 underline"
+                    className="btn-link btn-link-danger"
                     onClick={() => setConfirming(m)}
                   >
                     {t('actions.delete')}
@@ -1053,24 +1213,21 @@ export default function MedicosList() {
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-medico-title"
-          className="fixed inset-0 bg-black/40 flex items-center justify-center"
+          className="dialog-backdrop"
           onClick={() => setConfirming(null)}
         >
-          <div
-            className="bg-white rounded p-6 max-w-sm w-full"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="delete-medico-title" className="font-semibold mb-2">
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h2 id="delete-medico-title" className="dialog-title">
               {t('medicos.deleteTitle')}
             </h2>
-            <p className="mb-4">{t('medicos.deleteConfirm')}</p>
-            <div className="flex justify-end gap-2">
-              <button type="button" className="px-3 py-2 border rounded" onClick={() => setConfirming(null)}>
+            <p className="dialog-message">{t('medicos.deleteConfirm')}</p>
+            <div className="dialog-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setConfirming(null)}>
                 {t('actions.cancel')}
               </button>
               <button
                 type="button"
-                className="px-3 py-2 bg-red-600 text-white rounded"
+                className="btn btn-danger"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(confirming.id)}
               >
@@ -1085,8 +1242,6 @@ export default function MedicosList() {
 }
 ```
 
-> Usamos um dialog HTML/aria manual em vez do `AlertDialog` do shadcn para reduzir deps ativas. Ambos oferecem o mesmo papel acessível (`role="alertdialog"` + `aria-modal`).
-
 - [ ] **Step 2: Commit**
 
 ```bash
@@ -1096,7 +1251,7 @@ git commit -m "feat(app): add medicos list page with delete confirmation"
 
 ---
 
-## Task 13: Formulário de médico com TDD
+## Task 12: Formulário de médico com TDD
 
 **Files:**
 - Create: `app/tests/medico-form.test.jsx`
@@ -1255,47 +1410,39 @@ export default function MedicoForm({ mode = 'create' }) {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold mb-4">
+      <h1 className="page-title" style={{ marginBottom: '1rem' }}>
         {mode === 'edit' ? t('medicos.edit') : t('medicos.new')}
       </h1>
       <form
-        className="flex flex-col gap-3 max-w-md"
+        className="form"
         onSubmit={handleSubmit((data) => mutation.mutateAsync(data).catch(() => {}))}
         noValidate
       >
         <Field label={t('fields.nome')} error={resolveMessage(errors.nome?.message, t)}>
-          <input
-            id="nome"
-            className="border rounded px-2 py-1"
-            {...register('nome')}
-          />
+          <input id="nome" className="form-input" {...register('nome')} />
         </Field>
         <Field label={t('fields.crm')} error={resolveMessage(errors.crm?.message, t)}>
-          <input
-            id="crm"
-            className="border rounded px-2 py-1"
-            {...register('crm')}
-          />
+          <input id="crm" className="form-input" {...register('crm')} />
         </Field>
         <Field label={t('fields.ufCrm')} error={resolveMessage(errors.ufCrm?.message, t)}>
           <input
             id="ufCrm"
-            className="border rounded px-2 py-1 uppercase"
+            className="form-input uppercase-input"
             maxLength={2}
             {...register('ufCrm')}
           />
         </Field>
-        <div className="flex gap-2">
+        <div className="form-actions">
           <button
             type="submit"
-            className="px-3 py-2 rounded bg-slate-900 text-white"
+            className="btn btn-primary"
             disabled={isSubmitting || mutation.isPending}
           >
             {t('actions.save')}
           </button>
           <button
             type="button"
-            className="px-3 py-2 rounded border"
+            className="btn btn-secondary"
             onClick={() => navigate('/medicos')}
           >
             {t('actions.cancel')}
@@ -1310,13 +1457,13 @@ function Field({ label, error, children }) {
   const child = children
   const id = child.props.id
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm">
+    <div className="form-field">
+      <label htmlFor={id} className="form-label">
         {label}
       </label>
       {child}
       {error && (
-        <span role="alert" className="text-sm text-red-600">
+        <span role="alert" className="form-error">
           {error}
         </span>
       )}
@@ -1342,7 +1489,7 @@ git commit -m "feat(app): add medico form with validation, server error mapping 
 
 ---
 
-## Task 14: Página de lista de pacientes
+## Task 13: Página de lista de pacientes
 
 **Files:**
 - Create: `app/src/pages/pacientes-list.jsx`
@@ -1376,17 +1523,17 @@ export default function PacientesList() {
   })
 
   if (isLoading) return <p>{t('loading')}</p>
-  if (isError) return <p role="alert">{t('errors.loadFailed')}</p>
+  if (isError) return <p role="alert" className="error-banner">{t('errors.loadFailed')}</p>
 
   const rows = data ?? []
 
   return (
     <section>
-      <header className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-semibold">{t('pacientes.title')}</h1>
+      <header className="page-header">
+        <h1 className="page-title">{t('pacientes.title')}</h1>
         <button
           type="button"
-          className="px-3 py-2 rounded bg-slate-900 text-white"
+          className="btn btn-primary"
           onClick={() => navigate('/pacientes/novo')}
         >
           {t('pacientes.new')}
@@ -1394,33 +1541,33 @@ export default function PacientesList() {
       </header>
 
       {rows.length === 0 ? (
-        <p>{t('pacientes.emptyList')}</p>
+        <p className="empty-state">{t('pacientes.emptyList')}</p>
       ) : (
-        <table className="w-full border-collapse" aria-label={t('pacientes.title')}>
-          <caption className="sr-only">{t('pacientes.title')}</caption>
+        <table className="data-table" aria-label={t('pacientes.title')}>
+          <caption>{t('pacientes.title')}</caption>
           <thead>
-            <tr className="text-left border-b">
-              <th className="py-2">{t('fields.nome')}</th>
-              <th className="py-2">{t('fields.cpf')}</th>
-              <th className="py-2">{t('fields.carteirinha')}</th>
-              <th className="py-2">{t('fields.dataNascimento')}</th>
-              <th className="py-2" />
+            <tr>
+              <th>{t('fields.nome')}</th>
+              <th>{t('fields.cpf')}</th>
+              <th>{t('fields.carteirinha')}</th>
+              <th>{t('fields.dataNascimento')}</th>
+              <th aria-hidden="true" />
             </tr>
           </thead>
           <tbody>
             {rows.map((p) => (
-              <tr key={p.id} className="border-b">
-                <td className="py-2">{p.nome}</td>
-                <td className="py-2">{formatCpf(p.cpf)}</td>
-                <td className="py-2">{p.carteirinha}</td>
-                <td className="py-2">{p.dataNascimento ?? ''}</td>
-                <td className="py-2 text-right">
-                  <Link to={`/pacientes/${p.id}/editar`} className="mr-2 underline">
+              <tr key={p.id}>
+                <td>{p.nome}</td>
+                <td>{formatCpf(p.cpf)}</td>
+                <td>{p.carteirinha}</td>
+                <td>{p.dataNascimento ?? ''}</td>
+                <td className="actions">
+                  <Link to={`/pacientes/${p.id}/editar`} className="btn-link">
                     {t('actions.edit')}
                   </Link>
                   <button
                     type="button"
-                    className="text-red-600 underline"
+                    className="btn-link btn-link-danger"
                     onClick={() => setConfirming(p)}
                   >
                     {t('actions.delete')}
@@ -1437,24 +1584,21 @@ export default function PacientesList() {
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="delete-paciente-title"
-          className="fixed inset-0 bg-black/40 flex items-center justify-center"
+          className="dialog-backdrop"
           onClick={() => setConfirming(null)}
         >
-          <div
-            className="bg-white rounded p-6 max-w-sm w-full"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 id="delete-paciente-title" className="font-semibold mb-2">
+          <div className="dialog" onClick={(e) => e.stopPropagation()}>
+            <h2 id="delete-paciente-title" className="dialog-title">
               {t('pacientes.deleteTitle')}
             </h2>
-            <p className="mb-4">{t('pacientes.deleteConfirm')}</p>
-            <div className="flex justify-end gap-2">
-              <button type="button" className="px-3 py-2 border rounded" onClick={() => setConfirming(null)}>
+            <p className="dialog-message">{t('pacientes.deleteConfirm')}</p>
+            <div className="dialog-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setConfirming(null)}>
                 {t('actions.cancel')}
               </button>
               <button
                 type="button"
-                className="px-3 py-2 bg-red-600 text-white rounded"
+                className="btn btn-danger"
                 disabled={remove.isPending}
                 onClick={() => remove.mutate(confirming.id)}
               >
@@ -1478,7 +1622,7 @@ git commit -m "feat(app): add pacientes list page with formatted cpf and delete 
 
 ---
 
-## Task 15: Formulário de paciente
+## Task 14: Formulário de paciente
 
 **Files:**
 - Create: `app/src/pages/paciente-form.jsx`
@@ -1560,42 +1704,42 @@ export default function PacienteForm({ mode = 'create' }) {
 
   return (
     <section>
-      <h1 className="text-2xl font-semibold mb-4">
+      <h1 className="page-title" style={{ marginBottom: '1rem' }}>
         {mode === 'edit' ? t('pacientes.edit') : t('pacientes.new')}
       </h1>
       <form
-        className="flex flex-col gap-3 max-w-md"
+        className="form"
         onSubmit={handleSubmit((data) => mutation.mutateAsync(data).catch(() => {}))}
         noValidate
       >
         <Field label={t('fields.nome')} error={resolveMessage(errors.nome?.message, t)}>
-          <input id="nome" className="border rounded px-2 py-1" {...register('nome')} />
+          <input id="nome" className="form-input" {...register('nome')} />
         </Field>
         <Field label={t('fields.cpf')} error={resolveMessage(errors.cpf?.message, t)}>
-          <input id="cpf" className="border rounded px-2 py-1" maxLength={11} {...register('cpf')} />
+          <input id="cpf" className="form-input" maxLength={11} {...register('cpf')} />
         </Field>
         <Field label={t('fields.carteirinha')} error={resolveMessage(errors.carteirinha?.message, t)}>
-          <input id="carteirinha" className="border rounded px-2 py-1" {...register('carteirinha')} />
+          <input id="carteirinha" className="form-input" {...register('carteirinha')} />
         </Field>
         <Field label={t('fields.dataNascimento')} error={resolveMessage(errors.dataNascimento?.message, t)}>
           <input
             id="dataNascimento"
             type="date"
-            className="border rounded px-2 py-1"
+            className="form-input"
             {...register('dataNascimento')}
           />
         </Field>
-        <div className="flex gap-2">
+        <div className="form-actions">
           <button
             type="submit"
-            className="px-3 py-2 rounded bg-slate-900 text-white"
+            className="btn btn-primary"
             disabled={isSubmitting || mutation.isPending}
           >
             {t('actions.save')}
           </button>
           <button
             type="button"
-            className="px-3 py-2 rounded border"
+            className="btn btn-secondary"
             onClick={() => navigate('/pacientes')}
           >
             {t('actions.cancel')}
@@ -1610,13 +1754,13 @@ function Field({ label, error, children }) {
   const child = children
   const id = child.props.id
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm">
+    <div className="form-field">
+      <label htmlFor={id} className="form-label">
         {label}
       </label>
       {child}
       {error && (
-        <span role="alert" className="text-sm text-red-600">
+        <span role="alert" className="form-error">
           {error}
         </span>
       )}
@@ -1634,7 +1778,7 @@ git commit -m "feat(app): add paciente form with validation and server error map
 
 ---
 
-## Task 16: Wiring final em `main.jsx`
+## Task 15: Wiring final em `main.jsx`
 
 **Files:**
 - Modify: `app/src/main.jsx`
@@ -1705,16 +1849,16 @@ createRoot(document.getElementById('root')).render(
 )
 ```
 
-- [ ] **Step 2: Remover os arquivos-template do Vite do git e do disco**
+- [ ] **Step 2: Remover os arquivos-template do Vite**
 
 Run (na raiz do projeto):
 ```bash
 git rm app/src/App.jsx app/src/App.css
 ```
 
-- [ ] **Step 3: Ajustar `app/index.html` para `lang="pt-br"` e título**
+- [ ] **Step 3: Ajustar `app/index.html`**
 
-Substitua a tag `<html>` e a `<title>`:
+Substitua o arquivo:
 ```html
 <!doctype html>
 <html lang="pt-br">
@@ -1731,7 +1875,7 @@ Substitua a tag `<html>` e a `<title>`:
 </html>
 ```
 
-- [ ] **Step 4: Verificar que o build ainda passa**
+- [ ] **Step 4: Verificar build**
 
 Run (em `app/`):
 ```bash
@@ -1739,13 +1883,13 @@ npm run build
 ```
 Expected: build passa.
 
-- [ ] **Step 5: Verificar que todos os testes passam**
+- [ ] **Step 5: Verificar testes**
 
 Run (em `app/`):
 ```bash
 npm run test
 ```
-Expected: 3 arquivos de teste passam (`utils.test.js`, `language-toggle.test.jsx`, `medico-form.test.jsx`), total de ~16 testes verdes.
+Expected: 3 arquivos de teste passam (`utils.test.js`, `language-toggle.test.jsx`, `medico-form.test.jsx`), ~16 testes verdes.
 
 - [ ] **Step 6: Commit**
 
@@ -1756,10 +1900,7 @@ git commit -m "feat(app): wire router, query client, i18n, error boundary and to
 
 ---
 
-## Task 17: Lint + verificação final + smoke test manual
-
-**Files:**
-- Nenhum arquivo alterado por esta task (apenas verificação).
+## Task 16: Lint + verificação final + smoke test manual
 
 - [ ] **Step 1: Rodar lint**
 
@@ -1767,7 +1908,7 @@ Run (em `app/`):
 ```bash
 npm run lint
 ```
-Expected: zero erros. Se houver `no-unused-vars` ou regra similar, corrija inline e re-rode.
+Expected: zero erros.
 
 - [ ] **Step 2: Rodar todos os testes**
 
@@ -1775,7 +1916,7 @@ Run (em `app/`):
 ```bash
 npm run test
 ```
-Expected: 3 suítes verdes, ~16 testes passando.
+Expected: 3 suítes verdes.
 
 - [ ] **Step 3: Rodar build de produção**
 
@@ -1785,49 +1926,47 @@ npm run build
 ```
 Expected: `dist/` gerado sem erros.
 
-- [ ] **Step 4: Subir o stack completo via docker compose**
+- [ ] **Step 4: Subir o stack completo**
 
-Run (no diretório raiz do projeto):
+Run (na raiz):
 ```bash
 make up
-# ou: docker compose up --build -d
 ```
-Aguarde os healthchecks (60–120 segundos na primeira vez).
+Aguarde healthchecks (60–120s).
 
 ```bash
 make ps
 ```
-Expected: 4 serviços `healthy`.
+Expected: 4 serviços healthy.
 
 - [ ] **Step 5: Smoke test manual no navegador**
 
-Abra `http://localhost:5173` e execute o roteiro:
+Abra `http://localhost:5173`:
 
 1. Página carrega com sidebar e redireciona de `/` para `/medicos`.
-2. Lista de médicos mostra os 2 seeds (`João da Silva` e `Francisco Pereira`).
-3. Clicar em **Novo médico**, preencher `nome=Ana Teste / crm=99999 / uf=CE`, submeter. Deve aparecer toast em PT e voltar para a lista com 3 médicos.
-4. Clicar em **Editar** em "Ana Teste", mudar nome para "Ana Silva", salvar. Toast de sucesso e lista atualizada.
-5. Clicar em **Excluir** em "Ana Silva", confirmar no dialog. Toast de remoção, lista volta para 2 médicos.
-6. Clicar em **Pacientes** na sidebar. Lista mostra 2 seeds, CPF formatado como `123.456.789-09`.
-7. Cadastrar/editar/excluir um paciente (idem fluxo de médicos).
-8. Clicar em **English** no toggle da sidebar. Toda a UI muda para inglês (inclusive header da tabela, botões, links).
-9. Cadastrar um médico novo com idioma em inglês. O toast deve vir em inglês (mensagem da API em en).
-10. Submeter form vazio: os 3 campos mostram `role="alert"` com a mensagem traduzida.
+2. Lista mostra os 2 médicos seedados.
+3. **Novo médico** → preencher `Ana Teste / 99999 / CE` → submeter. Toast PT + lista com 3.
+4. **Editar** Ana → mudar nome → salvar. Toast + lista atualizada.
+5. **Excluir** Ana → confirmar. Toast + lista com 2.
+6. **Pacientes** na sidebar → lista com CPFs formatados.
+7. CRUD completo de pacientes.
+8. **English** no toggle → toda UI em inglês.
+9. Cadastrar paciente em inglês → toast em inglês.
+10. Submeter form vazio → 3+ mensagens `role="alert"` em vermelho.
 
 - [ ] **Step 6: Derrubar o stack**
 
-Run:
 ```bash
 make down
 ```
 
 - [ ] **Step 7: Registrar resultado**
 
-Não há commit nesta task — a verificação é o que dá o sinal de "Fase 4 concluída". Se algum passo do smoke test falhar, volte à task correspondente e corrija.
+Sem commit — a verificação é o sinal de "Fase 4 concluída". Se algum passo falhar, volte à task correspondente.
 
 ---
 
-## Definition of Done (corresponde à seção da spec)
+## Definition of Done
 
 - `make up` sobe o stack; `http://localhost:5173` entrega a SPA.
 - Sidebar navega entre `/medicos` e `/pacientes`.
