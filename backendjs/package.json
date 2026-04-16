@@ -4,9 +4,17 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "test": "vitest run --globals"
   },
   "dependencies": {
-    "express": "^5.2.1"
+    "express": "^5.2.1",
+    "mysql2": "^3.11.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@testcontainers/mysql": "^10.13.0",
+    "supertest": "^7.0.0",
+    "vitest": "^2.1.0"
   }
 }
