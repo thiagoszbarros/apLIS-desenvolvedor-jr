@@ -3,6 +3,11 @@
 -- (montado em /docker-entrypoint-initdb.d/).
 -- `medicos` é consumido pelo backend PHP; `pacientes` pelo backend Node.
 
+-- Importante: garantir que o parser interprete este arquivo como utf8mb4.
+-- Sem isso, o MySQL trata os bytes como latin1 e os caracteres acentuados
+-- ficam "duplo-codificados" nas colunas.
+SET NAMES utf8mb4;
+
 CREATE DATABASE IF NOT EXISTS aplis
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
