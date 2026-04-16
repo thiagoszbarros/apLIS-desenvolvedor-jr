@@ -15,5 +15,4 @@ COPY . .
 RUN chown -R app:app /app
 USER app
 EXPOSE 8080
-# Usa o servidor embutido do PHP com `public/index.php` como router (single entry point).
 CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "public/index.php"]

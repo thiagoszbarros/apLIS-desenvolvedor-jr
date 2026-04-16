@@ -30,8 +30,6 @@ final class Connection
             PDO::ATTR_EMULATE_PREPARES   => false,
         ];
 
-        // Retry no boot: o container do MySQL pode ficar alguns segundos
-        // entre "started" e "aceitando conexoes".
         $lastError = null;
         for ($attempt = 1; $attempt <= 10; $attempt++) {
             try {

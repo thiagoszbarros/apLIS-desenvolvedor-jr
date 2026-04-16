@@ -1,6 +1,3 @@
-// Stub da Fase 1 — fornece /health para o healthcheck do docker compose.
-// A implementação MVC completa (/api/v1/pacientes) entra na Fase 3.
-
 const express = require('express');
 
 const app = express();

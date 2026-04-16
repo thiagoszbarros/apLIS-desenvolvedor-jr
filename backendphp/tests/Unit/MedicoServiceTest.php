@@ -5,8 +5,6 @@ use App\Services\Medico;
 use App\Services\MedicoService;
 use App\Services\ValidationException;
 
-// Cada teste recebe um PDO SQLite em memoria com o schema equivalente ao MySQL.
-// Evita mock de PDO (fragil) e Testcontainers (dependencia pesada para teste unitario).
 function buildSqliteService(): MedicoService
 {
     $pdo = new PDO('sqlite::memory:');

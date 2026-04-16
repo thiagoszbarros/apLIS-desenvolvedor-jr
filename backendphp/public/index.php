@@ -9,18 +9,10 @@ use App\Services\MedicoService;
 use Symfony\Component\Translation\Translator;
 use Symfony\Component\Translation\Loader\PhpFileLoader;
 
-// ---------------------------------------------------------------------------
-// Front-controller unico: router + middlewares (CORS, JSON body, i18n, erro)
-// + wiring dos componentes MVC. Mantemos tudo aqui para reduzir contagem de
-// arquivos sem sacrificar a leitura (~90 linhas).
-// ---------------------------------------------------------------------------
-
-// Qualquer warning/notice vira excecao — evita responses "sujas".
 set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
     throw new ErrorException($message, 0, $severity, $file, $line);
 });
 
-// CORS (API publica no contexto do teste).
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept-Language');
@@ -31,7 +23,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     return;
 }
 
-// i18n: escolhe o locale a partir do Accept-Language e monta o translator.
 $locale = pick_locale($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '', ['pt-BR', 'en'], getenv('APP_DEFAULT_LOCALE') ?: 'pt-BR');
 $translator = new Translator($locale);
 $translator->setFallbackLocales(['pt-BR']);
@@ -39,7 +30,6 @@ $translator->addLoader('php', new PhpFileLoader());
 $translator->addResource('php', __DIR__ . '/../src/Lang/pt-BR/messages.php', 'pt-BR');
 $translator->addResource('php', __DIR__ . '/../src/Lang/en/messages.php', 'en');
 
-// Dispatch
 try {
     $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
     $path   = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
@@ -78,10 +68,6 @@ try {
     respond(500, ['error' => ['code' => 'INTERNAL_ERROR', 'message' => 'Internal server error']]);
 }
 
-// ---------------------------------------------------------------------------
-// Helpers (funcoes soltas — evitam criar mais uma classe "Middleware")
-// ---------------------------------------------------------------------------
-
 function respond(int $status, mixed $body): never
 {
     http_response_code($status);
@@ -89,7 +75,6 @@ function respond(int $status, mixed $body): never
     exit;
 }
 
-/** @return array<string,mixed> */
 function parse_json_body(): array
 {
     $raw = file_get_contents('php://input');
@@ -100,12 +85,6 @@ function parse_json_body(): array
     return is_array($decoded) ? $decoded : [];
 }
 
-/**
- * Faz o match basico do Accept-Language contra a lista de locales suportados.
- * Considera o parametro `q=` e aceita prefixo de lingua (ex.: `pt` casa com `pt-BR`).
- *
- * @param list<string> $supported
- */
 function pick_locale(string $header, array $supported, string $default): string
 {
     $header = trim($header);

@@ -1,8 +1,3 @@
-# Sobe o stack completo do teste técnico com um único comando.
-# 4 serviços: mysql + backend PHP + backend Node + frontend.
-# Todas as dependências usam `condition: service_healthy` — o frontend
-# só sobe depois que ambos os backends estão respondendo em /health.
-
 services:
   mysql:
     image: mysql:8.0

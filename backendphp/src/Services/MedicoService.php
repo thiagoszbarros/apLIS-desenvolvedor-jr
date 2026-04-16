@@ -6,11 +6,6 @@ namespace App\Services;
 use PDO;
 use RuntimeException;
 
-/**
- * Classe de valor que representa um medico.
- * Mantida no mesmo arquivo do service para nao multiplicar arquivos
- * para um projeto pequeno (a vaga pede o menor numero possivel de arquivos).
- */
 final class Medico
 {
     public function __construct(
@@ -21,7 +16,6 @@ final class Medico
     ) {
     }
 
-    /** @param array<string,mixed> $row */
     public static function fromRow(array $row): self
     {
         return new self(
@@ -32,7 +26,6 @@ final class Medico
         );
     }
 
-    /** @return array<string,mixed> */
     public function toArray(): array
     {
         return [
@@ -46,7 +39,6 @@ final class Medico
 
 final class ValidationException extends RuntimeException
 {
-    /** @param list<array{field:string,rule:string}> $errors */
     public function __construct(public readonly array $errors)
     {
         parent::__construct('Validation failed');
@@ -59,7 +51,6 @@ final class MedicoService
     {
     }
 
-    /** @return list<Medico> */
     public function list(): array
     {
         $stmt = $this->pdo->query('SELECT id, nome, crm, uf_crm FROM medicos ORDER BY id');
@@ -75,7 +66,6 @@ final class MedicoService
         return is_array($row) ? Medico::fromRow($row) : null;
     }
 
-    /** @param array<string,mixed> $data */
     public function create(array $data): Medico
     {
         $v = $this->validate($data);
@@ -87,7 +77,6 @@ final class MedicoService
         return new Medico($id, $v['nome'], $v['crm'], $v['ufCrm']);
     }
 
-    /** @param array<string,mixed> $data */
     public function update(int $id, array $data): ?Medico
     {
         if ($this->find($id) === null) {
@@ -113,10 +102,6 @@ final class MedicoService
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * @param array<string,mixed> $data
-     * @return array{nome:string,crm:string,ufCrm:string}
-     */
     private function validate(array $data): array
     {
         $errors = [];

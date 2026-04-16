@@ -8,11 +8,6 @@ use App\Services\ValidationException;
 use PDOException;
 use Symfony\Component\Translation\Translator;
 
-/**
- * Retorna arrays { status, body } ao inves de escrever direto na saida.
- * Isso deixa o controller testavel sem precisar capturar o buffer de output.
- * O router em public/index.php converte { status, body } para resposta HTTP.
- */
 final class MedicoController
 {
     public function __construct(
@@ -21,7 +16,6 @@ final class MedicoController
     ) {
     }
 
-    /** @return array{status:int, body:mixed} */
     public function index(): array
     {
         $medicos = $this->service->list();
@@ -31,7 +25,6 @@ final class MedicoController
         ];
     }
 
-    /** @return array{status:int, body:mixed} */
     public function show(int $id): array
     {
         $medico = $this->service->find($id);
@@ -41,10 +34,6 @@ final class MedicoController
         return ['status' => 200, 'body' => $medico->toArray()];
     }
 
-    /**
-     * @param array<string,mixed> $body
-     * @return array{status:int, body:mixed}
-     */
     public function store(array $body): array
     {
         try {
@@ -63,10 +52,6 @@ final class MedicoController
         ];
     }
 
-    /**
-     * @param array<string,mixed> $body
-     * @return array{status:int, body:mixed}
-     */
     public function update(int $id, array $body): array
     {
         try {
@@ -88,7 +73,6 @@ final class MedicoController
         ];
     }
 
-    /** @return array{status:int, body:mixed} */
     public function destroy(int $id): array
     {
         if (!$this->service->delete($id)) {
@@ -100,7 +84,6 @@ final class MedicoController
         ];
     }
 
-    /** @return array{status:int, body:mixed} */
     private function notFound(): array
     {
         return [
@@ -114,7 +97,6 @@ final class MedicoController
         ];
     }
 
-    /** @return array{status:int, body:mixed} */
     private function validationError(ValidationException $e): array
     {
         $details = [];
@@ -136,12 +118,6 @@ final class MedicoController
         ];
     }
 
-    /**
-     * Converte violacao de unique (code 1062 do MySQL) em 409 Conflict;
-     * qualquer outro erro de PDO e repropagado para o error handler global.
-     *
-     * @return array{status:int, body:mixed}
-     */
     private function conflictOrRethrow(PDOException $e): array
     {
         if (($e->errorInfo[1] ?? null) === 1062) {
