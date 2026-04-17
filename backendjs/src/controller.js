@@ -67,12 +67,14 @@ function mapError(err, t) {
     };
   }
   if (err.name === 'ConflictError') {
+    const message = t(`paciente.conflict_${err.field}`);
     return {
       status: 409,
       body: {
         error: {
           code: 'CONFLICT',
-          message: t(`paciente.conflict_${err.field}`),
+          message,
+          details: [{ field: err.field, message }],
         },
       },
     };

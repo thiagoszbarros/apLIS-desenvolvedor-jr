@@ -121,12 +121,16 @@ final class MedicoController
     private function conflictOrRethrow(PDOException $e): array
     {
         if (($e->errorInfo[1] ?? null) === 1062) {
+            $message = $this->translator->trans('medico.conflict');
             return [
                 'status' => 409,
                 'body'   => [
                     'error' => [
                         'code'    => 'CONFLICT',
-                        'message' => $this->translator->trans('medico.conflict'),
+                        'message' => $message,
+                        'details' => [
+                            ['field' => 'CRM', 'message' => $message],
+                        ],
                     ],
                 ],
             ];
