@@ -3,7 +3,7 @@ SHELL := /bin/bash
 
 COMPOSE := docker compose
 
-.PHONY: help up down logs ps rebuild seed lint test-unit test-e2e test clean
+.PHONY: help up down logs ps rebuild seed lint test-unit test-e2e-up test-e2e-down test-e2e test clean
 
 help: ## Lista os alvos disponiveis
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS=":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
@@ -39,8 +39,14 @@ test-unit: ## Testes unitarios + integracao (Vitest + Pest + Testcontainers)
 	$(COMPOSE) exec -T backendjs npm test
 	$(COMPOSE) exec -T backendphp vendor/bin/pest
 
-test-e2e: ## Testes end-to-end (Playwright contra o stack em pe)
-	$(COMPOSE) exec -T app npx playwright test
+test-e2e-up: ## Sobe o stack de teste (profile test) em portas separadas
+	$(COMPOSE) --profile test up --build -d
+
+test-e2e-down: ## Derruba apenas o stack de teste
+	$(COMPOSE) --profile test down
+
+test-e2e: test-e2e-up ## Testes end-to-end (Playwright rodando no host contra o stack test)
+	cd app && npx playwright test
 
 test: test-unit test-e2e ## Roda todos os testes (unit + e2e)
 

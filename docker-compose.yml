@@ -94,5 +94,88 @@ services:
       retries: 10
       start_period: 10s
 
+  backendphp-test:
+    profiles: ["test"]
+    build:
+      context: ./backendphp
+      target: dev
+    container_name: aplis-backendphp-test
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE_TEST}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE}
+    ports:
+      - "${PHP_PORT_TEST}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  backendjs-test:
+    profiles: ["test"]
+    build:
+      context: ./backendjs
+      target: dev
+    container_name: aplis-backendjs-test
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE_TEST}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      PORT: 3000
+      APP_DEFAULT_LOCALE: ${APP_DEFAULT_LOCALE}
+    ports:
+      - "${NODE_PORT_TEST}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  app-test:
+    profiles: ["test"]
+    build:
+      context: ./app
+      target: dev
+    container_name: aplis-app-test
+    restart: unless-stopped
+    environment:
+      VITE_PHP_API_URL: http://localhost:${PHP_PORT_TEST}
+      VITE_NODE_API_URL: http://localhost:${NODE_PORT_TEST}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE_TEST: ${MYSQL_DATABASE_TEST}
+    ports:
+      - "${APP_PORT_TEST}:5173"
+    depends_on:
+      backendphp-test:
+        condition: service_healthy
+      backendjs-test:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5173 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
 volumes:
   mysql-data:
