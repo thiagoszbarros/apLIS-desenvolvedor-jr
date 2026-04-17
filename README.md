@@ -1,98 +1,46 @@
-# Comunicação
+Teste Prático - Desenvolvedor Júnior (ApLIS)
+Candidato: Enrico Santos Navajas
 
-Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br. 
+Este repositório contém a solução completa para o desafio Fullstack, englobando um Frontend em React (SPA) e dois Backends independentes (PHP e Node.js) compartilhando o mesmo banco de dados MySQL.
 
-# Entrega
+🚀 Tecnologias Utilizadas
+Frontend: React (Vite), React Router DOM, Axios, i18next (Multi-idioma), CSS Customizado.
 
-O prazo para entrega do teste é de 10 dias após seu envio ao candidato.
-O teste pode ser entregue parcialmente, porém a porcentagem de aderencia ao escopo total será avaliada.
+Backend Médicos: PHP 8+ (Puro, Arquitetura MVC, PDO, Roteador nativo).
 
-# Recomendações
+Backend Pacientes: Node.js, Express, MySQL2.
 
-Recomendamos uso de arquitetura MVC em ambos os backends.
-Recomendamos que o pull request tem a menor quantidade possível de arquivos para cumprir o desafio.
+Banco de Dados: MySQL.
 
-## Teste Prático — Desenvolvedor Junior
+⚙️ Como executar o projeto localmente
+1. Banco de Dados
+Importe o arquivo database.sql (disponível na raiz do repositório) em seu servidor MySQL.
 
-- Para iniciar crie um fork deste repositório para seu perfil.
-- Para entregar crie uma solicitação pull request.
+Certifique-se de que as credenciais nos arquivos backendphp/src/Config/Database.php e backendjs/src/config/database.js correspondem ao seu ambiente local (padrão utilizado: root / sem senha).
 
-O teste consiste no desenvolvimento de uma aplicação fullstack simples, composta por um frontend em React (SPA), dois backends independentes e um banco de dados MySQL compartilhado.
+2. Backend PHP (Médicos)
+Abra um terminal, acesse a pasta e inicie o servidor:
+cd backendphp/src
+php -S localhost:8000 index.php
 
-O backend em PHP será responsável pelo cadastro e listagem de médicos, enquanto o backend em Node.js será responsável pelo cadastro e listagem de pacientes. Cada backend deve expor endpoints REST para criação e consulta de seus respectivos dados, garantindo que as respostas estejam em formato JSON consistente.
+3. Backend Node.js (Pacientes)
+Abra um segundo terminal, instale as dependências e inicie o servidor:
+cd backendjs
+npm install
+node src/index.js
 
-O primeiro backend deverá ser desenvolvido em PHP e contemplar as seguintes rotas:
-- `GET /api/v1/medicos`: obtém todos os médicos retornando conforme exemplo abaixo: 
+4. Frontend React
+Abra um terceiro terminal, instale as dependências e rode a aplicação:
+cd app
+npm install
+npm run dev
+Acesse http://localhost:5173 no seu navegador.
 
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "CRM": "123456",
-            "UFCRM": "CE"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "CRM": "876543",
-            "UFCRM": "CE"
-        }
-    ]
-```
+✨ Diferenciais e Desafios Extras Implementados
+CRUD Completo: Todas as operações finalizadas com sucesso através de Modais dinâmicos (SPA real, sem reload).
 
-- `POST /api/v1/medicos`: cria um novo médico enviando o body do exemplo abaixo e retornando a mensagem "Médico criado com sucesso".
+Multi-Idioma (i18n): Preparado para PT e EN. Tradução ocorre na interface e dinamicamente nas respostas das APIs REST via headers HTTP.
 
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "CRM": "123456",
-        "UFCRM": "CE"
-    }
-```
+UX e Tratamento de Dados: Máscaras de formatação visual no frontend (ex: CPF), com higienização para salvar o dado puro no banco.
 
-O segundo backend deverá ser desenvolvido em NodeJS (JavaScript) e contemplar as seguintes rotas:
-- `GET /api/v1/pacientes`: obtém todos os pacientes retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "dataNascimento": "2026-01-01",
-            "carteirinha": "123456",
-            "cpf": "12345678909"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "carteirinha": "876543",
-            "cpf": "12345678901"
-        }
-    ]
-```
-
-- `POST /api/v1/pacientes`: cria um novo paciente enviando o body do exemplo abaixo e retornando a mensagem "Paciente criado com sucesso".
-
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "dataNascimento": "2026-01-01",
-        "carteirinha": "123456",
-        "cpf": "12345678909"
-    },
-```
-
-O frontend deve consumir ambas as APIs, permitindo visualizar listas de médicos e pacientes separadamente, além de possibilitar o cadastro de novos registros. O candidato deverá organizar o projeto em três partes (frontend, backend Node e backend PHP), garantir a integração entre as camadas e manter o código legível e funcional.
-
-A tela deve mostrar um menu sidebar à esquerda com duas opções (Médicos e Pacientes), que quando clicado abre a tela de listagem e criação dos registros.
-
-A avaliação considerará principalmente o funcionamento ponta a ponta da aplicação, a correta integração entre os serviços, a organização do código e, como diferencial, boas práticas, tratamento de erros e clareza na documentação. O tempo estimado para conclusão é de 6 a 10 horas.
-
-
-# Desafio extra 
-
-- Crie as demais operações CRUD
-- Deixe o projeto pronto para multi linguagem, tanto no backend quanto no frontend.
+Segurança: Uso de Prepared Statements para prevenção de SQL Injection e tratamento nativo de CORS.
