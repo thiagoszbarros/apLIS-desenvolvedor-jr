@@ -1,0 +1,5 @@
+{
+    "medico_nao_encontrado": "Médico não encontrado",
+    "campos_obrigatorios": "Os campos nome, crm e ufCrm são obrigatórios",
+    "erro_interno": "Erro interno do servidor"
+}

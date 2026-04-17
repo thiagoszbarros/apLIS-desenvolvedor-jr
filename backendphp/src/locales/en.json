@@ -1,0 +1,5 @@
+{
+    "medico_nao_encontrado": "Doctor not found",
+    "campos_obrigatorios": "Fields nome, crm and ufCrm are required",
+    "erro_interno": "Internal server error"
+}
