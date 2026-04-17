@@ -3,84 +3,106 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Services\MedicoService;
-use App\Services\ValidationException;
+use App\Repositories\MedicoRepository;
+use App\Services\Translator;
 use PDOException;
-use Symfony\Component\Translation\Translator;
 
 final class MedicoController
 {
     public function __construct(
-        private readonly MedicoService $service,
-        private readonly Translator $translator,
+        private readonly MedicoRepository $repo,
+        private readonly Translator $t,
     ) {
     }
 
     public function index(): array
     {
-        $medicos = $this->service->list();
-        return [
-            'status' => 200,
-            'body'   => array_map(fn($m) => $m->toArray(), $medicos),
-        ];
+        return ['status' => 200, 'body' => $this->repo->list()];
     }
 
     public function show(int $id): array
     {
-        $medico = $this->service->find($id);
+        $medico = $this->repo->find($id);
         if ($medico === null) {
             return $this->notFound();
         }
-        return ['status' => 200, 'body' => $medico->toArray()];
+        return ['status' => 200, 'body' => $medico];
     }
 
     public function store(array $body): array
     {
+        $v = self::validate($body);
+        if ($v['errors']) {
+            return $this->validationError($v['errors']);
+        }
         try {
-            $medico = $this->service->create($body);
-        } catch (ValidationException $e) {
-            return $this->validationError($e);
+            $medico = $this->repo->insert($v['data']);
         } catch (PDOException $e) {
             return $this->conflictOrRethrow($e);
         }
         return [
             'status' => 201,
-            'body'   => [
-                'message' => $this->translator->trans('medico.created'),
-                'data'    => $medico->toArray(),
-            ],
+            'body'   => ['message' => ($this->t)('created'), 'data' => $medico],
         ];
     }
 
     public function update(int $id, array $body): array
     {
+        if ($this->repo->find($id) === null) {
+            return $this->notFound();
+        }
+        $v = self::validate($body);
+        if ($v['errors']) {
+            return $this->validationError($v['errors']);
+        }
         try {
-            $medico = $this->service->update($id, $body);
-        } catch (ValidationException $e) {
-            return $this->validationError($e);
+            $medico = $this->repo->updateById($id, $v['data']);
         } catch (PDOException $e) {
             return $this->conflictOrRethrow($e);
         }
-        if ($medico === null) {
-            return $this->notFound();
-        }
         return [
             'status' => 200,
-            'body'   => [
-                'message' => $this->translator->trans('medico.updated'),
-                'data'    => $medico->toArray(),
-            ],
+            'body'   => ['message' => ($this->t)('updated'), 'data' => $medico],
         ];
     }
 
     public function destroy(int $id): array
     {
-        if (!$this->service->delete($id)) {
+        if (!$this->repo->deleteById($id)) {
             return $this->notFound();
         }
+        return ['status' => 200, 'body' => ['message' => ($this->t)('deleted')]];
+    }
+
+    public static function validate(array $body): array
+    {
+        $errors = [];
+
+        $nome = trim((string) ($body['nome'] ?? ''));
+        $crm  = trim((string) ($body['CRM'] ?? $body['crm'] ?? ''));
+        $uf   = strtoupper(trim((string) ($body['UFCRM'] ?? $body['ufCrm'] ?? $body['uf_crm'] ?? '')));
+
+        if ($nome === '') {
+            $errors[] = ['field' => 'nome', 'rule' => 'required'];
+        } elseif (mb_strlen($nome) > 120) {
+            $errors[] = ['field' => 'nome', 'rule' => 'max_length'];
+        }
+
+        if ($crm === '') {
+            $errors[] = ['field' => 'CRM', 'rule' => 'required'];
+        } elseif (preg_match('/^\d{4,20}$/', $crm) !== 1) {
+            $errors[] = ['field' => 'CRM', 'rule' => 'format'];
+        }
+
+        if ($uf === '') {
+            $errors[] = ['field' => 'UFCRM', 'rule' => 'required'];
+        } elseif (preg_match('/^[A-Z]{2}$/', $uf) !== 1) {
+            $errors[] = ['field' => 'UFCRM', 'rule' => 'format'];
+        }
+
         return [
-            'status' => 200,
-            'body'   => ['message' => $this->translator->trans('medico.deleted')],
+            'data'   => ['nome' => $nome, 'crm' => $crm, 'uf_crm' => $uf],
+            'errors' => $errors,
         ];
     }
 
@@ -88,30 +110,22 @@ final class MedicoController
     {
         return [
             'status' => 404,
-            'body'   => [
-                'error' => [
-                    'code'    => 'NOT_FOUND',
-                    'message' => $this->translator->trans('medico.not_found'),
-                ],
-            ],
+            'body'   => ['error' => ['code' => 'NOT_FOUND', 'message' => ($this->t)('not_found')]],
         ];
     }
 
-    private function validationError(ValidationException $e): array
+    private function validationError(array $errors): array
     {
-        $details = [];
-        foreach ($e->errors as $err) {
-            $details[] = [
-                'field'   => $err['field'],
-                'message' => $this->translator->trans("validation.{$err['field']}.{$err['rule']}"),
-            ];
-        }
+        $details = array_map(
+            fn(array $e): array => ['field' => $e['field'], 'message' => ($this->t)("{$e['field']}.{$e['rule']}")],
+            $errors,
+        );
         return [
             'status' => 400,
             'body'   => [
                 'error' => [
                     'code'    => 'VALIDATION_ERROR',
-                    'message' => $this->translator->trans('validation.failed'),
+                    'message' => ($this->t)('validation_failed'),
                     'details' => $details,
                 ],
             ],
@@ -120,21 +134,19 @@ final class MedicoController
 
     private function conflictOrRethrow(PDOException $e): array
     {
-        if (($e->errorInfo[1] ?? null) === 1062) {
-            $message = $this->translator->trans('medico.conflict');
-            return [
-                'status' => 409,
-                'body'   => [
-                    'error' => [
-                        'code'    => 'CONFLICT',
-                        'message' => $message,
-                        'details' => [
-                            ['field' => 'CRM', 'message' => $message],
-                        ],
-                    ],
-                ],
-            ];
+        if (($e->errorInfo[1] ?? null) !== 1062) {
+            throw $e;
         }
-        throw $e;
+        $message = ($this->t)('conflict');
+        return [
+            'status' => 409,
+            'body'   => [
+                'error' => [
+                    'code'    => 'CONFLICT',
+                    'message' => $message,
+                    'details' => [['field' => 'CRM', 'message' => $message]],
+                ],
+            ],
+        ];
     }
 }

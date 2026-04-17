@@ -2,12 +2,11 @@ const path = require('node:path');
 const mysql = require('mysql2/promise');
 const request = require('supertest');
 const { MySqlContainer } = require('@testcontainers/mysql');
-const { createApp } = require('../src/server');
-const { createService, ValidationError, ConflictError } = require('../src/service');
+const db = require('../src/config/db');
+const app = require('../src/server');
 
 let container;
 let pool;
-let app;
 
 beforeAll(async () => {
   container = await new MySqlContainer('mysql:8.0')
@@ -33,7 +32,7 @@ beforeAll(async () => {
     dateStrings: ['DATE'],
   });
 
-  app = createApp({ pool });
+  db.setPool(pool);
 }, 180_000);
 
 afterAll(async () => {
@@ -49,86 +48,6 @@ beforeEach(async () => {
      ('João da Silva', '2026-01-01', '123456', '12345678909'),
      ('Francisco Pereira', NULL, '876543', '12345678901')`,
   );
-});
-
-describe('PacienteService (validation unit)', () => {
-  it('lanca ValidationError quando campos obrigatorios faltam', async () => {
-    const service = createService(pool);
-    await expect(service.create({})).rejects.toBeInstanceOf(ValidationError);
-  });
-
-  it('agrega multiplos erros de validacao', async () => {
-    const service = createService(pool);
-    try {
-      await service.create({ nome: '', cpf: 'abc', carteirinha: '' });
-      throw new Error('deveria ter lancado');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ValidationError);
-      expect(err.details.length).toBeGreaterThanOrEqual(3);
-    }
-  });
-
-  it('rejeita CPF com formato invalido', async () => {
-    const service = createService(pool);
-    await expect(
-      service.create({ nome: 'X', carteirinha: 'C', cpf: '123' }),
-    ).rejects.toBeInstanceOf(ValidationError);
-  });
-});
-
-describe('PacienteService (DB integration)', () => {
-  it('list retorna os pacientes seedados em ordem de id', async () => {
-    const service = createService(pool);
-    const pacientes = await service.list();
-    expect(pacientes).toHaveLength(2);
-    expect(pacientes[0].nome).toBe('João da Silva');
-    expect(pacientes[1].nome).toBe('Francisco Pereira');
-  });
-
-  it('find retorna null para id inexistente', async () => {
-    const service = createService(pool);
-    expect(await service.find(999)).toBeNull();
-  });
-
-  it('create persiste o paciente e retorna com id', async () => {
-    const service = createService(pool);
-    const paciente = await service.create({
-      nome: 'Maria Souza',
-      dataNascimento: '2025-05-05',
-      carteirinha: 'NOVA123',
-      cpf: '99988877766',
-    });
-    expect(paciente.id).toBeGreaterThan(0);
-    const stored = await service.find(paciente.id);
-    expect(stored.nome).toBe('Maria Souza');
-    expect(stored.dataNascimento).toBe('2025-05-05');
-  });
-
-  it('create lanca ConflictError em CPF duplicado', async () => {
-    const service = createService(pool);
-    await expect(
-      service.create({
-        nome: 'Dup',
-        carteirinha: 'outra',
-        cpf: '12345678909',
-      }),
-    ).rejects.toBeInstanceOf(ConflictError);
-  });
-
-  it('update retorna null para id inexistente', async () => {
-    const service = createService(pool);
-    const result = await service.update(999, {
-      nome: 'X',
-      carteirinha: 'Y',
-      cpf: '11122233344',
-    });
-    expect(result).toBeNull();
-  });
-
-  it('delete retorna false quando id nao existe', async () => {
-    const service = createService(pool);
-    expect(await service.remove(999)).toBe(false);
-  });
 });
 
 describe('HTTP /api/v1/pacientes', () => {
@@ -151,7 +70,7 @@ describe('HTTP /api/v1/pacientes', () => {
     expect(res.body.error.message).toBe('Patient not found');
   });
 
-  it('POST cria paciente e responde com mensagem pt-BR default', async () => {
+  it('POST cria paciente e responde em pt-BR por default', async () => {
     const res = await request(app)
       .post('/api/v1/pacientes')
       .send({
@@ -163,9 +82,10 @@ describe('HTTP /api/v1/pacientes', () => {
     expect(res.status).toBe(201);
     expect(res.body.message).toBe('Paciente criado com sucesso');
     expect(res.body.data.nome).toBe('Ana');
+    expect(res.body.data.id).toBeGreaterThan(0);
   });
 
-  it('POST retorna 400 com detalhes de validacao em en', async () => {
+  it('POST retorna 400 com todos os erros de validação em en', async () => {
     const res = await request(app)
       .post('/api/v1/pacientes')
       .set('Accept-Language', 'en')
@@ -174,9 +94,7 @@ describe('HTTP /api/v1/pacientes', () => {
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
     expect(res.body.error.message).toBe('Invalid data');
     const fields = res.body.error.details.map((d) => d.field);
-    expect(fields).toContain('nome');
-    expect(fields).toContain('cpf');
-    expect(fields).toContain('carteirinha');
+    expect(fields).toEqual(expect.arrayContaining(['nome', 'cpf', 'carteirinha']));
   });
 
   it('POST com CPF duplicado retorna 409 CONFLICT', async () => {
@@ -189,6 +107,7 @@ describe('HTTP /api/v1/pacientes', () => {
       });
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('CONFLICT');
+    expect(res.body.error.details[0].field).toBe('cpf');
   });
 
   it('PUT atualiza paciente existente', async () => {
@@ -205,12 +124,28 @@ describe('HTTP /api/v1/pacientes', () => {
     expect(res.body.data.nome).toBe('João Silva Atualizado');
   });
 
+  it('PUT em id inexistente retorna 404', async () => {
+    const res = await request(app)
+      .put('/api/v1/pacientes/999')
+      .send({
+        nome: 'X',
+        carteirinha: 'Y',
+        cpf: '11122233344',
+      });
+    expect(res.status).toBe(404);
+  });
+
   it('DELETE remove paciente existente', async () => {
     const res = await request(app).delete('/api/v1/pacientes/2');
     expect(res.status).toBe(200);
     expect(res.body.message).toBe('Paciente removido com sucesso');
     const follow = await request(app).get('/api/v1/pacientes/2');
     expect(follow.status).toBe(404);
+  });
+
+  it('DELETE em id inexistente retorna 404', async () => {
+    const res = await request(app).delete('/api/v1/pacientes/999');
+    expect(res.status).toBe(404);
   });
 
   it('responde /health sem autenticacao', async () => {

@@ -1,0 +1,19 @@
+{
+  "created": "Paciente criado com sucesso",
+  "updated": "Paciente atualizado com sucesso",
+  "deleted": "Paciente removido com sucesso",
+  "not_found": "Paciente não encontrado",
+  "conflict_cpf": "Já existe um paciente com esse CPF",
+  "conflict_carteirinha": "Já existe um paciente com essa carteirinha",
+  "validation_failed": "Dados inválidos",
+  "route_not_found": "Rota não encontrada",
+  "invalid_json": "Corpo da requisição com JSON inválido",
+  "nome.required": "O nome é obrigatório",
+  "nome.max_length": "O nome deve ter no máximo 120 caracteres",
+  "dataNascimento.format": "A data de nascimento deve estar no formato YYYY-MM-DD",
+  "dataNascimento.required": "A data de nascimento é inválida",
+  "carteirinha.required": "A carteirinha é obrigatória",
+  "carteirinha.max_length": "A carteirinha deve ter no máximo 30 caracteres",
+  "cpf.required": "O CPF é obrigatório",
+  "cpf.format": "O CPF deve conter exatamente 11 dígitos"
+}

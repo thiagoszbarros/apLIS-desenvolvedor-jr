@@ -24,7 +24,7 @@ Derruba com `make down`. Alvos disponíveis em `make help`.
 | Camada         | Tecnologia                                                                                           |
 | -------------- | ---------------------------------------------------------------------------------------------------- |
 | Frontend       | React 19 + Vite 8 (JS puro), CSS puro, TanStack Query 5, react-router-dom 6, react-hook-form + Zod, react-i18next, sonner |
-| API médicos    | PHP 8.3 vanilla (sem framework), PDO, `symfony/translation`, Pest                                    |
+| API médicos    | PHP 8.3 vanilla (sem framework), PDO, i18n manual, Pest                                              |
 | API pacientes  | Node 20 + Express 5, `mysql2/promise`, Zod, i18n manual, Vitest + `@testcontainers/mysql`            |
 | Banco          | MySQL 8.0 (schema e seeds em `database/init.sql`)                                                    |
 | Infra          | Docker Compose, Makefile, GitHub Actions, devcontainer                                               |
@@ -63,8 +63,8 @@ Fluxo único compartilhado entre frontend e ambos os backends:
 1. O toggle PT/EN na sidebar chama `i18n.changeLanguage(lang)` do `react-i18next`.
 2. O interceptor de request do Axios lê `i18n.language` a cada chamada e injeta `Accept-Language`.
 3. Cada backend escolhe o locale da resposta pelo header:
-   - **PHP** — `symfony/translation` com bundles em `backendphp/src/Lang/{pt-BR,en}/messages.php`.
-   - **Node** — parser manual de `Accept-Language` em `backendjs/src/server.js` com bundles JSON em `src/locales/`.
+   - **PHP** — classe `Translator` invocável em `backendphp/src/Services/Translator.php` com bundles flat em `src/Services/Lang/{pt-BR,en}.php`.
+   - **Node** — translator simples em `backendjs/src/services/translations.js` (retorna `en` se o header começar com `en`, senão `pt-BR`) com bundles JSON em `src/services/locales/`.
 4. Mensagens de sucesso, erro de validação e conflito (409) voltam traduzidas e vão direto pro toast no frontend.
 
 Resultado: trocar o idioma muda **toda** a UI e também o que vem das APIs. O teste `app/tests/e2e/i18n.spec.js` prova isso ponta a ponta.

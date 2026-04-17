@@ -1,0 +1,19 @@
+{
+  "created": "Patient created successfully",
+  "updated": "Patient updated successfully",
+  "deleted": "Patient deleted successfully",
+  "not_found": "Patient not found",
+  "conflict_cpf": "A patient with this CPF already exists",
+  "conflict_carteirinha": "A patient with this membership card already exists",
+  "validation_failed": "Invalid data",
+  "route_not_found": "Route not found",
+  "invalid_json": "Invalid JSON body",
+  "nome.required": "Name is required",
+  "nome.max_length": "Name must be at most 120 characters",
+  "dataNascimento.format": "Date of birth must be in YYYY-MM-DD format",
+  "dataNascimento.required": "Date of birth is invalid",
+  "carteirinha.required": "Membership card is required",
+  "carteirinha.max_length": "Membership card must be at most 30 characters",
+  "cpf.required": "CPF is required",
+  "cpf.format": "CPF must contain exactly 11 digits"
+}

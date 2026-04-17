@@ -5,8 +5,7 @@
     "require": {
         "php": "^8.3",
         "ext-pdo": "*",
-        "ext-pdo_mysql": "*",
-        "symfony/translation": "^7.0"
+        "ext-pdo_mysql": "*"
     },
     "require-dev": {
         "pestphp/pest": "^3.0"
