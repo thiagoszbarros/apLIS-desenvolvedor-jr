@@ -1,0 +1,5 @@
+{
+    "paciente_nao_encontrado": "Patient not found",
+    "campos_obrigatorios": "Name, date of birth, insurance card and CPF are required",
+    "erro_interno": "Internal error"
+}
