@@ -8,6 +8,8 @@ Aplicação fullstack para cadastro e listagem de médicos e pacientes, composta
 - banco MySQL compartilhado
 
 O projeto foi organizado em três partes independentes, com integração ponta a ponta entre as camadas.
+- O prazo para entrega do teste é de 10 dias após seu envio ao candidato.
+- O teste pode ser entregue parcialmente, porém a porcentagem de aderencia ao escopo total será avaliada.
 
 ## Objetivo
 
