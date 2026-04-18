@@ -4,6 +4,7 @@
   "description": "Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br.",
   "main": "index.js",
   "scripts": {
+    "install:all": "npm install && npm --prefix backendjs install && npm --prefix app install && composer install --working-dir=backendphp",
     "dev": "concurrently --names \"PHP,NODE,REACT\" --prefix-colors \"blue,green,cyan\" \"php -S localhost:8000 -t backendphp/public/\" \"npm --prefix backendjs run dev\" \"npm --prefix app run dev\"",
     "test": "echo \"Error: no test specified\" && exit 1",
     "setup": "npm run env:setup && npm run migrate",
