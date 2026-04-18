@@ -1,0 +1,5 @@
+{
+    "paciente_nao_encontrado": "Paciente não encontrado",
+    "campos_obrigatorios": "Nome, data de nascimento, carteirinha e CPF são obrigatórios",
+    "erro_interno": "Erro interno"
+}

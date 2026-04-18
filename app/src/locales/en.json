@@ -1,0 +1,56 @@
+{
+  "pacientes": "Patients",
+  "medicos": "Doctors",
+  "carregando": "Loading...",
+  "nenhum_registro": "No records found.",
+  "sem_resultados": "No results for this search.",
+  "erro": "Error",
+  "porta": "port",
+  "trocar_idioma": "Language",
+
+  "nav_dashboard": "Dashboard",
+  "nav_menu": "Menu",
+
+  "dashboard_titulo": "Overview",
+  "dashboard_subtitulo": "apLIS system summary",
+  "total_pacientes": "Total Patients",
+  "total_medicos": "Total Doctors",
+  "sistema_status": "System Status",
+  "status_online": "Online",
+  "pacientes_recentes": "Recent Patients",
+  "medicos_recentes": "Recent Doctors",
+  "ver_todos": "View all",
+
+  "pacientes_subtitulo": "Manage patients registered in the system.",
+  "medicos_subtitulo": "Manage doctors registered in the system.",
+
+  "novo": "New",
+  "editar": "Edit",
+  "salvar": "Save",
+  "cancelar": "Cancel",
+  "excluir": "Delete",
+  "atualizar": "Refresh",
+  "buscar": "Search...",
+  "acoes": "Actions",
+  "confirmar_exclusao": "Confirm deletion",
+  "exclusao_aviso": "Are you sure you want to delete",
+
+  "col_id": "ID",
+  "campo_nome": "Name",
+  "campo_cpf": "CPF",
+  "campo_data_nascimento": "Date of Birth",
+  "campo_carteirinha": "Card",
+  "campo_telefone": "Phone",
+  "campo_email": "Email",
+  "campo_crm": "CRM",
+  "campo_ufcrm": "CRM State",
+  "campo_especialidade": "Specialty",
+
+  "placeholder_cpf": "000.000.000-00",
+  "placeholder_telefone": "(00) 00000-0000",
+  "placeholder_crm": "CRM/UF 000000",
+  "placeholder_ufcrm": "CA",
+  "placeholder_carteirinha": "1234567890",
+
+  "campo_obrigatorio": "This field is required"
+}

@@ -1,0 +1,56 @@
+{
+  "pacientes": "Pacientes",
+  "medicos": "Médicos",
+  "carregando": "Carregando...",
+  "nenhum_registro": "Nenhum registro encontrado.",
+  "sem_resultados": "Nenhum resultado para essa busca.",
+  "erro": "Erro",
+  "porta": "porta",
+  "trocar_idioma": "Idioma",
+
+  "nav_dashboard": "Dashboard",
+  "nav_menu": "Menu",
+
+  "dashboard_titulo": "Visão Geral",
+  "dashboard_subtitulo": "Resumo do sistema apLIS",
+  "total_pacientes": "Total de Pacientes",
+  "total_medicos": "Total de Médicos",
+  "sistema_status": "Status do Sistema",
+  "status_online": "Online",
+  "pacientes_recentes": "Pacientes Recentes",
+  "medicos_recentes": "Médicos Recentes",
+  "ver_todos": "Ver todos",
+
+  "pacientes_subtitulo": "Gerencie os pacientes cadastrados no sistema.",
+  "medicos_subtitulo": "Gerencie os médicos cadastrados no sistema.",
+
+  "novo": "Novo",
+  "editar": "Editar",
+  "salvar": "Salvar",
+  "cancelar": "Cancelar",
+  "excluir": "Excluir",
+  "atualizar": "Atualizar",
+  "buscar": "Buscar...",
+  "acoes": "Ações",
+  "confirmar_exclusao": "Confirmar exclusão",
+  "exclusao_aviso": "Tem certeza que deseja excluir",
+
+  "col_id": "ID",
+  "campo_nome": "Nome",
+  "campo_cpf": "CPF",
+  "campo_data_nascimento": "Data de Nascimento",
+  "campo_carteirinha": "Carteirinha",
+  "campo_telefone": "Telefone",
+  "campo_email": "Email",
+  "campo_crm": "CRM",
+  "campo_ufcrm": "UF CRM",
+  "campo_especialidade": "Especialidade",
+
+  "placeholder_cpf": "000.000.000-00",
+  "placeholder_telefone": "(00) 00000-0000",
+  "placeholder_crm": "CRM/UF 000000",
+  "placeholder_ufcrm": "SP",
+  "placeholder_carteirinha": "1234567890",
+
+  "campo_obrigatorio": "Este campo é obrigatório"
+}

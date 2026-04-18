@@ -1,98 +1,68 @@
-# Comunicação
+# apLIS — Desenvolvedor Jr
 
-Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br. 
+Aplicação fullstack composta por um frontend em React, um backend em PHP (médicos) e um backend em Node.js (pacientes), todos compartilhando um banco de dados MySQL.
 
-# Entrega
+## Tecnologias
 
-- O prazo para entrega do teste é de 10 dias após seu envio ao candidato.
-- O teste pode ser entregue parcialmente, porém a porcentagem de aderencia ao escopo total será avaliada.
+- **Frontend:** React (Vite)
+- **Backend PHP:** PHP built-in server
+- **Backend Node:** Node.js
+- **Banco de dados:** MySQL
 
-# Recomendações
+## Pré-requisitos
 
-- Recomendamos uso de arquitetura MVC em ambos os backends.
-- Recomendamos que o pull request tem a menor quantidade possível de arquivos para cumprir o desafio.
+- Node.js
+- PHP
+- MySQL rodando localmente
 
-## Teste Prático — Desenvolvedor Junior
+## Instalação
 
-- Para iniciar crie um fork deste repositório para seu perfil.
-- Para entregar crie uma solicitação pull request.
+### 1. Instale as dependências
 
-O teste consiste no desenvolvimento de uma aplicação fullstack simples, composta por um frontend em React (SPA), dois backends independentes e um banco de dados MySQL compartilhado.
-
-O backend em PHP será responsável pelo cadastro e listagem de médicos, enquanto o backend em Node.js será responsável pelo cadastro e listagem de pacientes. Cada backend deve expor endpoints REST para criação e consulta de seus respectivos dados, garantindo que as respostas estejam em formato JSON consistente.
-
-O primeiro backend deverá ser desenvolvido em PHP e contemplar as seguintes rotas:
-- `GET /api/v1/medicos`: obtém todos os médicos retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "CRM": "123456",
-            "UFCRM": "CE"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "CRM": "876543",
-            "UFCRM": "CE"
-        }
-    ]
+```bash
+npm run install:all
 ```
 
-- `POST /api/v1/medicos`: cria um novo médico enviando o body do exemplo abaixo e retornando a mensagem "Médico criado com sucesso".
+### 2. Configure as variáveis de ambiente
 
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "CRM": "123456",
-        "UFCRM": "CE"
-    }
+Copia os arquivos `.env.example` de cada backend para `.env` e preencha com suas credenciais:
+
+```bash
+npm run env:setup
 ```
 
-O segundo backend deverá ser desenvolvido em NodeJS (JavaScript) e contemplar as seguintes rotas:
-- `GET /api/v1/pacientes`: obtém todos os pacientes retornando conforme exemplo abaixo: 
+> Edite `backendphp/.env` e `backendjs/.env` com os dados do seu banco MySQL.
 
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "dataNascimento": "2026-01-01",
-            "carteirinha": "123456",
-            "cpf": "12345678909"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "carteirinha": "876543",
-            "cpf": "12345678901"
-        }
-    ]
+### 3. Rode as migrations
+
+Cria o banco de dados e as tabelas necessárias:
+
+```bash
+npm run migrate
 ```
 
-- `POST /api/v1/pacientes`: cria um novo paciente enviando o body do exemplo abaixo e retornando a mensagem "Paciente criado com sucesso".
+> O comando `npm run setup` permite que você realize os passos 2 e 3 em um único comando.
 
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "dataNascimento": "2026-01-01",
-        "carteirinha": "123456",
-        "cpf": "12345678909"
-    },
+### 4. Inicie a aplicação
+
+```bash
+npm run dev
 ```
 
-O frontend deve consumir ambas as APIs, permitindo visualizar listas de médicos e pacientes separadamente, além de possibilitar o cadastro de novos registros. O candidato deverá organizar o projeto em três partes (frontend, backend Node e backend PHP), garantir a integração entre as camadas e manter o código legível e funcional.
+## Serviços
 
-A tela deve mostrar um menu sidebar à esquerda com duas opções (Médicos e Pacientes), que quando clicado abre a tela de listagem e criação dos registros.
+| Serviço        | URL                   |
+| -------------- | --------------------- |
+| Frontend React | http://localhost:5173 |
+| Backend PHP    | http://localhost:8000 |
+| Backend Node   | http://localhost:3000 |
 
-A avaliação considerará principalmente o funcionamento ponta a ponta da aplicação, a correta integração entre os serviços, a organização do código e, como diferencial, boas práticas, tratamento de erros e clareza na documentação. O tempo estimado para conclusão é de 6 a 10 horas.
+## Scripts disponíveis
 
-
-# Desafio extra 
-
-- Crie as demais operações CRUD
-- Deixe o projeto pronto para multi linguagem, tanto no backend quanto no frontend.
+| Comando                   | Descrição                                           |
+| --------------------------| --------------------------------------------------- |
+| `npm run install:all`     | Inicia os três serviços simultaneamente             |
+| `npm run dev`             | Inicia os três serviços simultaneamente             |
+| `npm run setup`           | Configura envs e roda migrations (setup completo)   |
+| `npm run migrate`         | Roda as migrations dos dois backends                |
+| `npm run env:setup`       | Copia os arquivos `.env.example` para `.env`        |
