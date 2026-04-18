@@ -1,0 +1,28 @@
+{
+  "name": "aplis-desenvolvedor-jr",
+  "version": "1.0.0",
+  "description": "Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently --names \"PHP,NODE,REACT\" --prefix-colors \"blue,green,cyan\" \"php -S localhost:8000 -t backendphp/public/\" \"npm --prefix backendjs run dev\" \"npm --prefix app run dev\"",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "setup": "npm run env:setup && npm run migrate",
+    "migrate": "concurrently --names \"PHP,NODE\" --prefix-colors \"blue,green\" \"php backendphp/src/migrate.php\" \"npm --prefix backendjs run migrate\"",
+    "env:setup": "concurrently --names \"PHP,NODE\" --prefix-colors \"blue,green\" \"cd backendphp && cp .env.example .env\" \"npm --prefix backendjs run env:setup\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lukeblaster/apLIS-desenvolvedor-jr.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/lukeblaster/apLIS-desenvolvedor-jr/issues"
+  },
+  "homepage": "https://github.com/lukeblaster/apLIS-desenvolvedor-jr#readme",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

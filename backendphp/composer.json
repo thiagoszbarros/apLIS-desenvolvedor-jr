@@ -5,7 +5,8 @@
   },
   "scripts": {
     "dev": "php -S localhost:8000 -t public/",
-    "migrate": "php scripts/migrate.php"
+    "migrate": "php src/migrate.php",
+    "env:setup": "cp .env.example .env"
   },
   "config": {
     "process-timeout": 0
