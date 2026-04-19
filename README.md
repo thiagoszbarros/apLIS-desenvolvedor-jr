@@ -1,97 +1,51 @@
-# Comunicação
+# Clínica ApLIS - Teste Desenvolvedor Full Stack Júnior
 
-Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br. 
+Este repositório contém a solução para o desafio técnico de Desenvolvedor Full Stack Júnior. O projeto consiste em um sistema de gerenciamento para uma clínica, dividido em três camadas principais: um Frontend em React, um Backend em Node.js (Pacientes) e um Backend em PHP puro (Médicos).
 
-# Entrega
+## 🚀 Desafios Extras Concluídos
 
-O prazo para entrega do teste é de 10 dias após seu envio ao candidato.
-O teste pode ser entregue parcialmente, porém a porcentagem de aderencia ao escopo total será avaliada.
+Além dos requisitos obrigatórios, os seguintes diferenciais foram implementados:
+- **CRUD Completo:** Rotas de atualização (PUT) e exclusão (DELETE) implementadas nas duas APIs (Node.js e PHP) e integradas ao Frontend.
+- **Internacionalização (i18n):** Sistema totalmente preparado para múltiplos idiomas (Português e Inglês). O Frontend envia o idioma selecionado via cabeçalho HTTP (`Accept-Language`), e os backends interceptam essa informação para retornar alertas traduzidos.
 
-# Recomendações
+## 🛠️ Tecnologias Utilizadas
 
-Recomendamos uso de arquitetura MVC em ambos os backends.
+- **Frontend:** React, Vite, Tailwind CSS, Axios, React Router Dom, i18next, Lucide React.
+- **Backend Node.js (Pacientes):** Express, MySQL2, Cors, Dotenv.
+- **Backend PHP (Médicos):** PHP 8 (Puro/Vanilla), PDO.
+- **Banco de Dados:** MySQL (via Docker).
 
-## Teste Prático — Desenvolvedor Junior
+## ⚙️ Como executar o projeto
 
-- Para iniciar crie um fork deste repositório para seu perfil.
-- Para entregar crie uma solicitação pull request.
+Certifique-se de ter o Docker, Node.js e o PHP instalados em sua máquina.
 
-O teste consiste no desenvolvimento de uma aplicação fullstack simples, composta por um frontend em React (SPA), dois backends independentes e um banco de dados MySQL compartilhado.
-
-O backend em PHP será responsável pelo cadastro e listagem de médicos, enquanto o backend em Node.js será responsável pelo cadastro e listagem de pacientes. Cada backend deve expor endpoints REST para criação e consulta de seus respectivos dados, garantindo que as respostas estejam em formato JSON consistente.
-
-O primeiro backend deverá ser desenvolvido em PHP e contemplar as seguintes rotas:
-- `GET /api/v1/medicos`: obtém todos os médicos retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "CRM": "123456",
-            "UFCRM": "CE"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "CRM": "876543",
-            "UFCRM": "CE"
-        }
-    ]
+### 1. Banco de Dados
+Na raiz do projeto, inicie o container do banco de dados:
+```bash
+docker compose up -d
 ```
 
-- `POST /api/v1/medicos`: cria um novo médico enviando o body do exemplo abaixo e retornando a mensagem "Médico criado com sucesso".
-
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "CRM": "123456",
-        "UFCRM": "CE"
-    }
+### 2. Backend PHP (Médicos - Porta 8000)
+Em um novo terminal, acesse a pasta do PHP e inicie o servidor embutido:
+```bash
+cd backendphp
+php -S localhost:8000
 ```
 
-O segundo backend deverá ser desenvolvido em NodeJS (JavaScript) e contemplar as seguintes rotas:
-- `GET /api/v1/pacientes`: obtém todos os pacientes retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "dataNascimento": "2026-01-01",
-            "carteirinha": "123456",
-            "cpf": "12345678909"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "carteirinha": "876543",
-            "cpf": "12345678901"
-        }
-    ]
+### 3. Backend Node.js (Pacientes - Porta 3001)
+Em um novo terminal, acesse a pasta do Node, instale as dependências e inicie o servidor:
+```bash
+cd backendjs
+npm install
+npm run dev
 ```
 
-- `POST /api/v1/pacientes`: cria um novo paciente enviando o body do exemplo abaixo e retornando a mensagem "Paciente criado com sucesso".
-
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "dataNascimento": "2026-01-01",
-        "carteirinha": "123456",
-        "cpf": "12345678909"
-    },
+### 4. Frontend React (Porta 5173)
+Em um novo terminal, acesse a pasta do frontend, instale as dependências e inicie a aplicação:
+```bash
+cd app
+npm install
+npm run dev
 ```
 
-O frontend deve consumir ambas as APIs, permitindo visualizar listas de médicos e pacientes separadamente, além de possibilitar o cadastro de novos registros. O candidato deverá organizar o projeto em três partes (frontend, backend Node e backend PHP), garantir a integração entre as camadas e manter o código legível e funcional.
-
-A tela deve mostrar um menu sidebar à esquerda com duas opções (Médicos e Pacientes), que quando clicado abre a tela de listagem e criação dos registros.
-
-A avaliação considerará principalmente o funcionamento ponta a ponta da aplicação, a correta integração entre os serviços, a organização do código e, como diferencial, boas práticas, tratamento de erros e clareza na documentação. O tempo estimado para conclusão é de 6 a 10 horas.
-
-
-# Desafio extra 
-
-- Crie as demais operações CRUD
-- Deixe o projeto pronto para multi linguagem, tanto no backend quanto no frontend.
+Acesse a aplicação no navegador através do endereço fornecido pelo Vite (geralmente `http://localhost:5173`).
