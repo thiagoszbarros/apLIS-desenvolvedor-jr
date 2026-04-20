@@ -14,7 +14,6 @@
     "zod": "^3.23.0"
   },
   "devDependencies": {
-    "@testcontainers/mysql": "^10.13.0",
     "supertest": "^7.0.0",
     "vitest": "^2.1.0"
   }
