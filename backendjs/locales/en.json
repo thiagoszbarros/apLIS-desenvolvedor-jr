@@ -1,0 +1,7 @@
+{
+  "paciente_criado": "Patient created successfully",
+  "paciente_atualizado": "Patient updated successfully",
+  "paciente_deletado": "Patient deleted successfully",
+  "erro_interno": "Internal server error",
+  "paciente_nao_encontrado": "Patient not found"
+}

@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "medicos": "Doctors",
+    "pacientes": "Patients"
+  },
+  "medicos": {
+    "title": "Doctor Management",
+    "lista": "Doctor List",
+    "criar": "Create Doctor",
+    "nome": "Name",
+    "crm": "CRM",
+    "ufcrm": "UF/CRM",
+    "adicionar": "Add Doctor",
+    "editar": "Edit Doctor",
+    "deletar": "Delete",
+    "sucesso": "Doctor created successfully",
+    "erro": "Error creating doctor",
+    "naoEncontrado": "No doctors found"
+  },
+  "pacientes": {
+    "title": "Patient Management",
+    "lista": "Patient List",
+    "criar": "Create Patient",
+    "nome": "Name",
+    "dataNascimento": "Date of Birth",
+    "carteirinha": "Insurance Card",
+    "cpf": "CPF",
+    "adicionar": "Add Patient",
+    "editar": "Edit Patient",
+    "deletar": "Delete",
+    "sucesso": "Patient created successfully",
+    "erro": "Error creating patient",
+    "naoEncontrado": "No patients found"
+  },
+  "common": {
+    "salvar": "Save",
+    "cancelar": "Cancel",
+    "fechar": "Close",
+    "carregando": "Loading...",
+    "atualizar": "Update",
+    "excluir": "Delete",
+    "confirmacao": "Are you sure?"
+  }
+}

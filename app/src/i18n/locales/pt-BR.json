@@ -1,0 +1,44 @@
+{
+  "nav": {
+    "medicos": "Médicos",
+    "pacientes": "Pacientes"
+  },
+  "medicos": {
+    "title": "Gestão de Médicos",
+    "lista": "Lista de Médicos",
+    "criar": "Criar Médico",
+    "nome": "Nome",
+    "crm": "CRM",
+    "ufcrm": "UF/CRM",
+    "adicionar": "Adicionar Médico",
+    "editar": "Editar Médico",
+    "deletar": "Deletar",
+    "sucesso": "Médico criado com sucesso",
+    "erro": "Erro ao criar médico",
+    "naoEncontrado": "Nenhum médico encontrado"
+  },
+  "pacientes": {
+    "title": "Gestão de Pacientes",
+    "lista": "Lista de Pacientes",
+    "criar": "Criar Paciente",
+    "nome": "Nome",
+    "dataNascimento": "Data de Nascimento",
+    "carteirinha": "Carteirinha",
+    "cpf": "CPF",
+    "adicionar": "Adicionar Paciente",
+    "editar": "Editar Paciente",
+    "deletar": "Deletar",
+    "sucesso": "Paciente criado com sucesso",
+    "erro": "Erro ao criar paciente",
+    "naoEncontrado": "Nenhum paciente encontrado"
+  },
+  "common": {
+    "salvar": "Salvar",
+    "cancelar": "Cancelar",
+    "fechar": "Fechar",
+    "carregando": "Carregando...",
+    "atualizar": "Atualizar",
+    "excluir": "Excluir",
+    "confirmacao": "Tem certeza?"
+  }
+}
