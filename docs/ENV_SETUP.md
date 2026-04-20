@@ -43,7 +43,7 @@ export DB_HOST=localhost
 export DB_PORT=3306
 export DB_NAME=aplis
 export DB_USER=root
-export DB_PASSWORD=
+export DB_PASSWORD=sua_senha
 ```
 
 ---
@@ -80,7 +80,7 @@ export DB_HOST=localhost
 export DB_PORT=3306
 export DB_NAME=aplis
 export DB_USER=root
-export DB_PASSWORD=
+export DB_PASSWORD=sua_senha
 ```
 
 ---
@@ -90,6 +90,7 @@ export DB_PASSWORD=
 - `.env` contém credenciais sensíveis e **NUNCA deve ser commitado**
 - `.env.example` serve como referência e deve estar no repositório
 - Cada desenvolvedor/servidor terá seu próprio `.env`
+- **Não há valores padrão** - todas as variáveis devem ser definidas
 
 ## Verificar se está funcionando
 
@@ -107,6 +108,6 @@ php -S localhost:3000 -t public
 
 ```bash
 git add .
-git commit -m "security: remover credenciais hardcoded e usar variáveis de ambiente"
+git commit -m "security: remover valores padrão e garantir zero credenciais hardcoded"
 git push
 ```
