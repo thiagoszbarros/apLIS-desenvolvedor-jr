@@ -8,12 +8,17 @@ class Connection
 {
     public static function getConnection()
     {
-        $host = "yamabiko.proxy.rlwy.net";
-        $port = "49653";
-        $dbname = "railway";
-        $user = "root";
-        $pass = "lfQorqBOiSbPswLmdBoQeyNhnmHaLTgt";
+        // Carregar variáveis de ambiente
+        $host = getenv('DB_HOST') ?: 'localhost';
+        $port = getenv('DB_PORT') ?: '3306';
+        $dbname = getenv('DB_NAME') ?: 'aplis';
+        $user = getenv('DB_USER') ?: 'root';
+        $pass = getenv('DB_PASSWORD') ?: '';
 
-        return new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8", $user, $pass);
+        try {
+            return new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8", $user, $pass);
+        } catch (\PDOException $e) {
+            throw new \Exception('Erro ao conectar ao banco de dados: ' . $e->getMessage());
+        }
     }
 }
