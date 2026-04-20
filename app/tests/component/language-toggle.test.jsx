@@ -2,8 +2,8 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
-import i18n from '../src/i18n'
-import LanguageToggle from '../src/language-toggle'
+import i18n from '../../src/i18n'
+import LanguageToggle from '../../src/language-toggle'
 
 function renderWithI18n() {
   return render(

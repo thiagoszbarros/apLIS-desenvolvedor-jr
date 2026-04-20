@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { formatCpf, validateCrm } from '../src/utils'
+import { formatCpf, validateCrm } from '../../src/utils'
 
 describe('formatCpf', () => {
   it('formata 11 dígitos como 000.000.000-00', () => {

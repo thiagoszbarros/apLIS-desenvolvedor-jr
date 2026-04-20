@@ -39,6 +39,7 @@ export default function MedicosList() {
       {rows.length === 0 ? (
         <p className="empty-state">{t('medicos.emptyList')}</p>
       ) : (
+        <div className="table-wrap">
         <table className="data-table" aria-label={t('medicos.title')}>
           <caption>{t('medicos.title')}</caption>
           <thead>
@@ -52,9 +53,9 @@ export default function MedicosList() {
           <tbody>
             {rows.map((m) => (
               <tr key={m.id}>
-                <td>{m.nome}</td>
-                <td>{m.crm}</td>
-                <td>{m.ufCrm}</td>
+                <td data-label={t('fields.nome')}>{m.nome}</td>
+                <td data-label={t('fields.crm')}>{m.crm}</td>
+                <td data-label={t('fields.ufCrm')}>{m.ufCrm}</td>
                 <td className="actions">
                   <Link to={`/medicos/${m.id}/editar`} className="btn-link">
                     {t('actions.edit')}
@@ -71,6 +72,7 @@ export default function MedicosList() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {confirming && (

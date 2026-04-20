@@ -44,6 +44,7 @@ export default function PacientesList() {
       {rows.length === 0 ? (
         <p className="empty-state">{t('pacientes.emptyList')}</p>
       ) : (
+        <div className="table-wrap">
         <table className="data-table" aria-label={t('pacientes.title')}>
           <caption>{t('pacientes.title')}</caption>
           <thead>
@@ -58,10 +59,10 @@ export default function PacientesList() {
           <tbody>
             {rows.map((p) => (
               <tr key={p.id}>
-                <td>{p.nome}</td>
-                <td>{formatCpf(p.cpf)}</td>
-                <td>{p.carteirinha}</td>
-                <td>{p.dataNascimento ?? ''}</td>
+                <td data-label={t('fields.nome')}>{p.nome}</td>
+                <td data-label={t('fields.cpf')}>{formatCpf(p.cpf)}</td>
+                <td data-label={t('fields.carteirinha')}>{p.carteirinha}</td>
+                <td data-label={t('fields.dataNascimento')}>{p.dataNascimento ?? ''}</td>
                 <td className="actions">
                   <Link to={`/pacientes/${p.id}/editar`} className="btn-link">
                     {t('actions.edit')}
@@ -78,6 +79,7 @@ export default function PacientesList() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
 
       {confirming && (

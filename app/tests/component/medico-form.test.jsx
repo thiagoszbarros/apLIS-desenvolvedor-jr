@@ -5,16 +5,16 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { I18nextProvider } from 'react-i18next'
 import { Toaster } from 'sonner'
-import i18n from '../src/i18n'
-import MedicoForm from '../src/pages/medico-form'
+import i18n from '../../src/i18n'
+import MedicoForm from '../../src/pages/medico-form'
 
-vi.mock('../src/services', () => ({
+vi.mock('../../src/services', () => ({
   createMedico: vi.fn(),
   updateMedico: vi.fn(),
   getMedico: vi.fn(),
 }))
 
-import { createMedico } from '../src/services'
+import { createMedico } from '../../src/services'
 
 function renderForm() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

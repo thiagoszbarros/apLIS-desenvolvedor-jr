@@ -2,8 +2,8 @@ const path = require('node:path');
 const mysql = require('mysql2/promise');
 const request = require('supertest');
 const { MySqlContainer } = require('@testcontainers/mysql');
-const db = require('../src/config/db');
-const app = require('../src/server');
+const db = require('../../src/config/db');
+const app = require('../../src/server');
 
 let container;
 let pool;
@@ -16,7 +16,7 @@ beforeAll(async () => {
     .withRootPassword('root')
     .withCopyFilesToContainer([
       {
-        source: path.resolve(__dirname, '../../database/init.sql'),
+        source: path.resolve(__dirname, '../../../database/init.sql'),
         target: '/docker-entrypoint-initdb.d/01-init.sql',
       },
     ])
