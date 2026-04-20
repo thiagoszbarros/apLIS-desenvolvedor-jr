@@ -73,45 +73,6 @@ docker compose down
 
 ---
 
-## 🏗️ Arquitetura
-
-```
-Browser (React SPA)
-        │
-        ▼
- ┌──────────────┐      ┌──────────────┐
- │  PHP API     │      │  Node API    │
- │  /medicos    │      │  /pacientes  │
- └──────┬───────┘      └──────┬───────┘
-        └──────────┬──────────┘
-                   ▼
-               MySQL
-```
-
-* 4 containers isolados
-* Healthchecks em todos
-* `depends_on: service_healthy`
-* Containers rodando como **non-root**
-
----
-
-## 🌍 Internacionalização (i18n)
-
-Fluxo único entre frontend e backends:
-
-1. Frontend altera idioma via `react-i18next`
-2. Axios envia `Accept-Language` automaticamente
-3. Backends respondem no idioma solicitado:
-
-   * **PHP**: translator custom
-   * **Node**: tradução via JSON
-4. Mensagens já chegam traduzidas para o frontend
-
-✔️ Resultado: UI + API sincronizadas no idioma
-✔️ Validado por teste E2E
-
----
-
 ## 🧪 Testes
 
 ### Testes Unitários e de Integração
@@ -201,33 +162,3 @@ Base: `http://localhost:3000`
 * `DELETE /api/v1/pacientes/:id`
 
 ---
-
-## ⚖️ Decisões Técnicas
-
-* **CSS puro** → menor complexidade
-* **PHP sem framework** → aderência ao teste
-* **JS em todo stack** → consistência
-* **Testcontainers só no Node** → leveza no PHP
-* **Erro padronizado** → `{ error: { code, message, details } }`
-* **Sem autenticação/ORM/migrations** → fora do escopo
-
----
-
-## ✅ Diferenciais
-
-* i18n completo (frontend + backend)
-* Testes unitários + E2E
-* Docker pronto para rodar
-* Estrutura clara e desacoplada
-* CRUD completo (além do mínimo)
-
----
-
-Se quiser, posso te mandar uma versão ainda mais **“nível empresa” (README que impressiona recrutador)** com:
-
-* badges (build passing, coverage)
-* GIF demo
-* seção “como avaliar o teste”
-* checklist de requisitos atendidos
-
-Isso aqui já está bom — mas dá pra deixar **nível senior candidate** fácil 😄
