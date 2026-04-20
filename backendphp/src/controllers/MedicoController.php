@@ -2,6 +2,7 @@
 namespace App\Controllers;
 
 use App\Services\MedicoService;
+use App\Http\Response;
 
 class MedicoController {
     private MedicoService $service;
@@ -22,22 +23,12 @@ class MedicoController {
         try {
             $this->service->create($data);
 
-            $this->jsonResponse(null, null, 201);
+            Response::jsonResponse(null, null, 201);
         } catch (\InvalidArgumentException $e) {
-            $this->jsonResponse(null, $e->getMessage(), 400);
+            Response::jsonResponse(null, $e->getMessage(), 400);
         } catch (\Exception $e) {
-            $this->jsonResponse(null, 'Erro interno do servidor', 500);
+            Response::jsonResponse(null, 'Erro interno do servidor', 500);
         }
-    }
-
-    private function jsonResponse($data, $errors = null, int $statusCode = 200): void {
-        header('Content-Type: application/json');
-        http_response_code($statusCode);
-
-        echo json_encode([
-            'data' => $data,
-            'errors' => $errors
-        ]);
     }
 }
 ?>
