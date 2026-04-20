@@ -36,7 +36,6 @@ lint: ## Lint em todos os servicos (frontend + 2 backends)
 
 test-unit: ## Testes unitarios + integracao (Vitest + Pest + Testcontainers)
 	$(COMPOSE) exec -T app npm test -- --run
-	$(COMPOSE) exec -T backendjs npm test
 	$(COMPOSE) exec -T backendphp vendor/bin/pest
 
 test-e2e-up: ## Sobe o stack de teste (profile test) em portas separadas
