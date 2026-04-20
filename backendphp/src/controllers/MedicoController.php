@@ -14,7 +14,7 @@ class MedicoController {
     public function index(): void {
         $medicos = $this->service->findAll();
 
-        $this->jsonResponse($medicos);
+        Response::jsonResponse($medicos);
     }
 
     public function store(): void {
