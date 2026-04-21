@@ -1,4 +1,4 @@
-const { response } = require('express');
+const response = require('../http/response');
 const service = require('../services/paciente.service');
 
 class PacienteController {

@@ -7,3 +7,5 @@ class Response {
         res.status(status).json({ error: error.message || 'Ocorreu um erro.' });
     }
 }
+
+module.exports = new Response();
