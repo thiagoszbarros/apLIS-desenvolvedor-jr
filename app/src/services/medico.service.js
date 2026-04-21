@@ -1,8 +1,8 @@
 const API_URL = 'http://localhost:8000/api/v1/medicos';
 
 export async function getMedicos() {
-    const res = await fetch(API_URL);
-    const json = await res.json();
+    const response = await fetch(API_URL);
+    const json = await response.json();
     return json.data;
 }
 
