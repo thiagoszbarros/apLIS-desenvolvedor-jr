@@ -12,11 +12,9 @@ export default function MedicoList() {
 
     useEffect(() => {
         let isMounted = true;
-        console.log('Carregando médicos...');
 
         async function fetchData() {
             const data = await getMedicos();
-            console.log('Medicos:', data);
             if (isMounted) {
             setMedicos(data);
             }
@@ -32,7 +30,7 @@ export default function MedicoList() {
     async function handleSubmit(e) {
         e.preventDefault();
         await createMedico(form);
-        setForm({ nome: '', CRM: '', UFCRM: '' });
+        setForm({ nome: '', crm: '', uf_crm: '' });
         load();
     }
 
@@ -49,14 +47,14 @@ export default function MedicoList() {
                 />
                 <input
                     placeholder="CRM"
-                    value={form.CRM}
-                    onChange={(e) => setForm({ ...form, CRM: e.target.value })}
+                    value={form.crm}
+                    onChange={(e) => setForm({ ...form, crm: e.target.value })}
                     className="border p-1"
                 />
                 <input
                     placeholder="UF"
-                    value={form.UFCRM}
-                    onChange={(e) => setForm({ ...form, UFCRM: e.target.value })}
+                    value={form.uf_crm}
+                    onChange={(e) => setForm({ ...form, uf_crm: e.target.value })}
                     className="border p-1"
                 />
                 <button className="bg-blue-500 text-white px-2 py-1">Adicionar</button>
@@ -65,7 +63,7 @@ export default function MedicoList() {
             <ul>
                 {medicos.map((medico) => (
                     <li key={medico.id} className="border-b py-2">
-                        {medico.nome} - CRM: {medico.CRM}/{medico.UFCRM}
+                        {medico.nome} - CRM: {medico.crm}/{medico.uf_crm}
                     </li>
                 ))}
             </ul>
