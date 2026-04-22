@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8001/api/v1/pacientes';
+const API_URL = '/api/node/api/v1/pacientes';
 
 export async function getPacientes() {
     const response = await fetch(API_URL);

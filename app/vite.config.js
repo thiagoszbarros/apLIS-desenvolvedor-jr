@@ -6,5 +6,19 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [
       react(), 
-      tailwindcss()]
+      tailwindcss()],
+  server: {
+    proxy: {
+      '/api/php': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/php/, ''),
+      },
+      '/api/node': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/node/, ''),
+      },
+    },
+  },
 })
