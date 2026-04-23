@@ -3,6 +3,7 @@ namespace App\Services;
 
 use App\Repositories\MedicoRepository;
 use App\Database\Connection;
+use App\Exceptions\NotFoundException;
 
 class MedicoService {
     private MedicoRepository $repository;
@@ -20,6 +21,16 @@ class MedicoService {
         $this->validate($data);
 
         $this->repository->create($data);
+    }
+
+    public function update(int $id, array $data): void {
+        $this->validate($data);
+
+        $this->repository->update($id, $data);
+    }
+
+    public function delete(int $id): void {
+        $this->repository->delete($id);
     }
 
     private function validate(array $data): void {

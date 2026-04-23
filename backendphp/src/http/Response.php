@@ -6,10 +6,23 @@ class Response {
         header('Content-Type: application/json');
         http_response_code($statusCode);
 
-        echo json_encode([
+        $json = json_encode([
             'data' => $data,
             'errors' => $errors
         ]);
+
+
+        if ($json === false) {
+            http_response_code(500);
+            echo '{"data":null,"errors":["Erro ao serializar resposta"]}';
+            return;
+        }
+
+        echo $json;
+    }
+
+    public static function error(string $message, int $statusCode = 500): void {
+        self::jsonResponse(null, [$message], $statusCode);
     }
 }
 ?>

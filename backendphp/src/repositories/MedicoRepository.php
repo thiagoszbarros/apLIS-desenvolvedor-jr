@@ -2,7 +2,9 @@
 namespace App\Repositories;
 
 use PDO;
+use App\Exceptions\NotFoundException;
 
+// Acho que muito desse código pode ser refatorado pra evitar repetição
 class MedicoRepository {
     private PDO $pdo;
     
@@ -25,6 +27,37 @@ class MedicoRepository {
             ]);
         } catch (\PDOException $e) {
             throw new \Exception('Erro ao criar médico', 0, $e);
+        }
+    }
+
+    public function update(int $id, array $data): void {
+        $statement = $this->pdo->prepare(
+            "UPDATE medicos
+            SET nome = :nome, crm = :crm, uf_crm = :uf_crm
+            WHERE id = :id"
+        );
+
+        $statement->execute([
+            ':id' => $id,
+            ':nome' => $data['nome'],
+            ':crm' => $data['crm'],
+            ':uf_crm' => $data['uf_crm']
+        ]);
+
+        if ($statement->rowCount() === 0) {
+            throw new NotFoundException('Médico não encontrado');
+        }
+    }
+
+    public function delete(int $id): void {
+        $statement = $this->pdo->prepare(
+            "DELETE FROM medicos WHERE id = :id"
+        );
+        
+        $statement->execute([':id' => $id]);
+
+        if ($statement->rowCount() === 0) {
+            throw new NotFoundException('Médico não encontrado');
         }
     }
 }

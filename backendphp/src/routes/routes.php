@@ -21,7 +21,17 @@ class Routes {
             return;
         }
 
-        Response::jsonResponse(null, ['Route not found'], 404);
+        if($method === 'PUT' && preg_match('#^/api/v1/medicos/(\d+)$#', $uri, $matches)) {
+            $controller->update((int)$matches[1]);
+            return;
+        }
+
+        if($method === 'DELETE' && preg_match('#^/api/v1/medicos/(\d+)$#', $uri, $matches)) {
+            $controller->delete((int)$matches[1]);
+            return;
+        }
+
+        Response::error('Rota não encontrada', 404);
     }
 }
 ?>
