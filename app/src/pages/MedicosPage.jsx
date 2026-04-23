@@ -94,16 +94,25 @@ export default function MedicosPage() {
         <div className="form-grid">
           <div className="form-group">
             <label htmlFor="med-nome">{t('medicos.nome')}</label>
+
             <input
               id="med-nome"
               placeholder="Ex: Dr. João Silva"
               value={form.nome}
-              onChange={e => setForm({ ...form, nome: e.target.value })}
+              onChange={e =>
+                setForm({
+                  ...form,
+                  nome: e.target.value.replace(/[^A-Za-zÀ-ÿ\s]/g, '')
+                })
+              }
               className={errors.nome ? 'input-error' : ''}
               required
               disabled={loading}
             />
-            {errors.nome && <span className="error-text">{errors.nome}</span>}
+
+            {errors.nome && (
+              <span className="error-text">{errors.nome}</span>
+            )}
           </div>
           <div className="form-group">
             <label htmlFor="med-crm">{t('medicos.crm')}</label>
@@ -120,17 +129,31 @@ export default function MedicosPage() {
           </div>
           <div className="form-group form-group-sm">
             <label htmlFor="med-ufcrm">{t('medicos.ufcrm')}</label>
-            <input
+            <select
               id="med-ufcrm"
-              placeholder="SP"
               value={form.UFCRM}
-              onChange={e => setForm({ ...form, UFCRM: e.target.value.toUpperCase().replace(/[^A-Z]/g, '') })}
+              onChange={(e) =>
+                setForm({ ...form, UFCRM: e.target.value })
+              }
               className={errors.UFCRM ? 'input-error' : ''}
-              maxLength={2}
               required
               disabled={loading}
-            />
-            {errors.UFCRM && <span className="error-text">{errors.UFCRM}</span>}
+            >
+              <option value="">Selecione</option>
+              {[
+                'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+                'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+                'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+              ].map((uf) => (
+                <option key={uf} value={uf}>
+                  {uf}
+                </option>
+              ))}
+            </select>
+
+            {errors.UFCRM && (
+              <span className="error-text">{errors.UFCRM}</span>
+            )}
           </div>
         </div>
         <div className="form-actions">

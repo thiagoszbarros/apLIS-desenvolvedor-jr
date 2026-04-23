@@ -113,7 +113,7 @@ export default function PacientesPage() {
               id="pac-nome"
               placeholder="Ex: Maria da Silva"
               value={form.nome}
-              onChange={e => setForm({ ...form, nome: e.target.value })}
+              onChange={e => setForm({ ...form, nome: e.target.value.replace(/[^A-Za-zÀ-ÿ\s]/g, '') })}
               className={errors.nome ? 'input-error' : ''}
               required
               disabled={loading}

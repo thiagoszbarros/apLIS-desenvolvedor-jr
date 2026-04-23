@@ -1,5 +1,6 @@
 <?php
 // Carrega variáveis de ambiente do .env
+// Quebra a importação do arquivo no windows
 $envFile = __DIR__ . '/../../.env';
 if (file_exists($envFile)) {
     foreach (file($envFile) as $line) {
