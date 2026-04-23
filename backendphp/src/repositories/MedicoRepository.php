@@ -24,7 +24,7 @@ class MedicoRepository {
                 ':uf_crm' => $data['uf_crm']
             ]);
         } catch (\PDOException $e) {
-            throw new \Exception('Erro ao criar médico');
+            throw new \Exception('Erro ao criar médico', 0, $e);
         }
     }
 }

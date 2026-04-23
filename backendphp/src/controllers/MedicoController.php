@@ -12,9 +12,12 @@ class MedicoController {
     }
 
     public function index(): void {
-        $medicos = $this->service->findAll();
-
-        Response::jsonResponse($medicos);
+        try {
+            $medicos = $this->service->findAll();
+            Response::jsonResponse($medicos);
+        } catch (\Exception $e) {
+            Response::jsonResponse(null, ['Erro interno'], 500);
+        }
     }
 
     public function store(): void {
@@ -23,7 +26,7 @@ class MedicoController {
         try {
             $this->service->create($data);
 
-            Response::jsonResponse(null, null, 201);
+            Response::jsonResponse('Médico criado com sucesso', null, 201);
         } catch (\InvalidArgumentException $e) {
             Response::jsonResponse(null, $e->getMessage(), 400);
         } catch (\Exception $e) {
