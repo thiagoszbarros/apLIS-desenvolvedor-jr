@@ -1,4 +1,5 @@
 const repository = require('../repositories/paciente.repository');
+const AppError = require('../errors/AppError');
 
 class PacienteService {
     async findAll() {
@@ -10,15 +11,30 @@ class PacienteService {
         return repository.create(data);
     }
 
+    async update(id, data) {
+        this.#validate(data);
+        return repository.update(id, data);
+    }
+
+    async delete(id) {
+        return repository.delete(id);
+    }
+
     #validate(data) {
-        if (!data.nome) {
-            throw new Error('O campo "nome" é obrigatório.');
+        if (!data.nome || !data.nome.trim()) {
+            throw new AppError('Nome é obrigatório');
         }
-        if (!data.cpf) {
-            throw new Error('O campo "cpf" é obrigatório.');
+
+        if (!data.cpf || !/^\d{11}$/.test(data.cpf)) {
+            throw new AppError('CPF inválido', 400);
         }
+
         if (!data.carteirinha) {
-            throw new Error('O campo "carteirinha" é obrigatório.');
+            throw new AppError('Carteirinha é obrigatória', 400);
+        }
+
+        if (data.data_nascimento && isNaN(Date.parse(data.data_nascimento))) {
+            throw new AppError('Data de nascimento inválida', 400);
         }
     }
 }
