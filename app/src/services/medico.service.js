@@ -15,3 +15,17 @@ export async function createMedico(data) {
         body: JSON.stringify(data)
     });
 }
+
+export async function updateMedico(id, data) {
+    return request(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+}
+
+export async function deleteMedico(id) {
+    return request(`${API_URL}/${id}`, {
+        method: 'DELETE'
+    });
+}

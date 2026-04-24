@@ -7,7 +7,6 @@ class PacienteService {
     }
 
     async create(data) {
-        console.log(data)
         this.#validate(data);
         return repository.create(data);
     }

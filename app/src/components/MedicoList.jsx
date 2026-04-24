@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
-import { getMedicos, createMedico } from '../services/medico.service';
+import {
+    getMedicos,
+    createMedico,
+    updateMedico,
+    deleteMedico
+} from '../services/medico.service';
 
 export default function MedicoList() {
     const [medicos, setMedicos] = useState([]);
     const [form, setForm] = useState({ nome: '', CRM: '', UFCRM: '' });
+    const [editingId, setEditingId] = useState(null);
 
     async function load() {
         const data = await getMedicos();
-            setMedicos(data);
+        setMedicos(data);
     }
 
     useEffect(() => {
@@ -29,9 +35,15 @@ export default function MedicoList() {
 
     async function handleSubmit(e) {
         e.preventDefault();
-        
+
         try {
-            await createMedico(form);
+            if (editingId) {
+                await updateMedico(editingId, form);
+                setEditingId(null);
+            } else {
+                await createMedico(form);
+            }
+
             setForm({ nome: '', CRM: '', UFCRM: '' });
             load();
         } catch (err) {
@@ -39,36 +51,67 @@ export default function MedicoList() {
         }
     }
 
-    return (
-        <div className="p-4">
-            <h2 className="text-xl mb-4">Médicos</h2>
+    function handleEdit(medico) {
+        setForm(medico);
+        setEditingId(medico.id);
+    }
 
-            <form onSubmit={handleSubmit} className="mb-4 space-y-2">
-                <input
-                    placeholder="Nome"
+    async function handleDelete(id) {
+        if (!confirm('Deseja excluir?')) return;
+
+        try {
+            await deleteMedico(id);
+            load();
+        } catch (err) {
+            alert(err.message);
+        }
+    }
+
+    return (
+        <div className="p-6">
+            <h2 className="text-2xl font-semibold mb-4">Médicos</h2>
+
+            <form onSubmit={handleSubmit} className="grid grid-cols-4 gap-2 mb-6">
+                <input className="border p-2 rounded" placeholder="Nome"
                     value={form.nome}
                     onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                    className="border p-1"
                 />
-                <input
-                    placeholder="CRM"
+                <input className="border p-2 rounded" placeholder="CRM"
                     value={form.CRM}
                     onChange={(e) => setForm({ ...form, CRM: e.target.value })}
-                    className="border p-1"
                 />
-                <input
-                    placeholder="UF"
+                <input className="border p-2 rounded" placeholder="UF"
                     value={form.UFCRM}
                     onChange={(e) => setForm({ ...form, UFCRM: e.target.value })}
-                    className="border p-1"
                 />
-                <button className="bg-blue-500 text-white px-2 py-1">Adicionar</button>
+
+                <button className="bg-blue-600 text-white rounded px-4">
+                    {editingId ? 'Atualizar' : 'Adicionar'}
+                </button>
             </form>
 
-            <ul>
-                {medicos.map((medico) => (
-                    <li key={medico.id} className="border-b py-2">
-                        {medico.nome} - CRM: {medico.CRM}/{medico.UFCRM}
+            <ul className="space-y-2">
+                {medicos.map((m) => (
+                    <li key={m.id} className="flex justify-between items-center border p-3 rounded shadow-sm">
+                        <span>
+                            {m.nome} - {m.CRM}/{m.UFCRM}
+                        </span>
+
+                        <div className="space-x-2">
+                            <button
+                                onClick={() => handleEdit(m)}
+                                className="bg-yellow-400 px-2 py-1 rounded"
+                            >
+                                Editar
+                            </button>
+
+                            <button
+                                onClick={() => handleDelete(m.id)}
+                                className="bg-red-500 text-white px-2 py-1 rounded"
+                            >
+                                Excluir
+                            </button>
+                        </div>
                     </li>
                 ))}
             </ul>

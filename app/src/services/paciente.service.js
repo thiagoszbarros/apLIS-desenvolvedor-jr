@@ -15,3 +15,17 @@ export async function createPaciente(data) {
         body: JSON.stringify(data)
     });
 }
+
+export async function updatePaciente(id, data) {
+    return request(`${API_URL}/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+}
+
+export async function deletePaciente(id) {
+    return request(`${API_URL}/${id}`, {
+        method: 'DELETE'
+    });
+}
