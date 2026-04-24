@@ -14,24 +14,24 @@ class PacienteRepository {
     }
 
     async create(data) {
-        const { nome, data_nascimento, carteirinha, cpf } = data;
+        const { nome, dataNascimento, carteirinha, cpf } = data;
 
         await db.execute(
             'INSERT INTO pacientes (nome, data_nascimento, carteirinha, cpf) VALUES (?, ?, ?, ?)',
-            [nome, data_nascimento, carteirinha, cpf]
+            [nome, dataNascimento, carteirinha, cpf]
         );
     }
 
     async update(id, data) {
         const numericId = parseInt(id, 10);
 
-        const { nome, data_nascimento, carteirinha, cpf } = data;
+        const { nome, dataNascimento, carteirinha, cpf } = data;
 
         const [result] = await db.execute(
             `UPDATE pacientes
             SET nome = ?, data_nascimento = ?, carteirinha = ?, cpf = ?
             WHERE id = ?`,
-            [nome, data_nascimento, carteirinha, cpf, numericId]
+            [nome, dataNascimento, carteirinha, cpf, numericId]
          );
 
         if (result.affectedRows === 0) {

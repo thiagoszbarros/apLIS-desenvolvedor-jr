@@ -7,6 +7,7 @@ class PacienteService {
     }
 
     async create(data) {
+        console.log(data)
         this.#validate(data);
         return repository.create(data);
     }
@@ -33,7 +34,7 @@ class PacienteService {
             throw new AppError('Carteirinha é obrigatória', 400);
         }
 
-        if (data.data_nascimento && isNaN(Date.parse(data.data_nascimento))) {
+        if (data.dataNascimento && isNaN(Date.parse(data.dataNascimento))) {
             throw new AppError('Data de nascimento inválida', 400);
         }
     }

@@ -23,8 +23,13 @@ export default function PacienteList() {
 
     async function handleSubmit(e) {
         e.preventDefault();
-        await createPaciente(form);
-        load();
+
+        try {
+            await createPaciente(form);
+            load();
+        } catch (err) {
+            alert(err.message);
+        }
     }
 
     return (

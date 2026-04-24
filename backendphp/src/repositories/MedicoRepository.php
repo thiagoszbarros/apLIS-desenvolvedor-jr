@@ -28,8 +28,8 @@ class MedicoRepository {
         try {
             $statement->execute([
                 ':nome' => $data['nome'],
-                ':crm' => $data['crm'],
-                ':uf_crm' => $data['uf_crm']
+                ':crm' => $data['CRM'],
+                ':uf_crm' => $data['UFCRM']
             ]);
         } catch (\PDOException $e) {
             throw new \Exception('Erro ao criar médico', 0, $e);
@@ -46,8 +46,8 @@ class MedicoRepository {
         $statement->execute([
             ':id' => $id,
             ':nome' => $data['nome'],
-            ':crm' => $data['crm'],
-            ':uf_crm' => $data['uf_crm']
+            ':crm' => $data['CRM'],
+            ':uf_crm' => $data['UFCRM']
         ]);
 
         if ($statement->rowCount() === 0) {

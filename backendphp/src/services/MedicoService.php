@@ -38,17 +38,17 @@ class MedicoService {
             throw new \InvalidArgumentException('Nome é obrigatório');
         }
 
-        if (empty($data['crm']) || !ctype_digit($data['crm'])) {
+        if (empty($data['CRM']) || !ctype_digit($data['CRM'])) {
             throw new \InvalidArgumentException('CRM deve conter apenas números');
         }
 
-        if (strlen($data['crm']) < 4 || strlen($data['crm']) > 10) {
+        if (strlen($data['CRM']) < 4 || strlen($data['CRM']) > 10) {
             throw new \InvalidArgumentException('CRM deve ter entre 4 e 10 dígitos');
         }
 
         $ufs = ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
 
-        if (empty($data['uf_crm']) || !in_array(strtoupper($data['uf_crm']), $ufs)) {
+        if (empty($data['UFCRM']) || !in_array(strtoupper($data['UFCRM']), $ufs)) {
             throw new \InvalidArgumentException('UF inválida');
         }
     }
