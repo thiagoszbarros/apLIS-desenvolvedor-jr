@@ -65,7 +65,7 @@ class MedicoController {
         try {
             $this->service->delete($id);
 
-            Response::jsonResponse('Médico removido com sucesso', null, 204);
+            Response::jsonResponse('Médico removido com sucesso', null, 200);
         } catch (NotFoundException $e) {
             Response::error('Médico não encontrado', 404);
         } catch (\Exception $e) {

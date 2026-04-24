@@ -6,10 +6,7 @@ class Response {
         header('Content-Type: application/json');
         http_response_code($statusCode);
 
-        $json = json_encode([
-            'data' => $data,
-            'errors' => $errors
-        ]);
+        $json = json_encode($data);
 
 
         if ($json === false) {

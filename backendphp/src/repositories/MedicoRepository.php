@@ -14,7 +14,13 @@ class MedicoRepository {
 
     public function findAll(): array {
         $statement = $this->pdo->query("SELECT id, nome, crm, uf_crm FROM medicos ORDER BY created_at DESC");
-        return $statement->fetchAll(PDO::FETCH_ASSOC);
+
+        return array_map(fn($m) => [
+            'id' => $m['id'],
+            'nome' => $m['nome'],
+            'CRM' => $m['crm'],
+            'UFCRM' => $m['uf_crm']
+        ], $statement->fetchAll());
     }
 
     public function create(array $data): void {
