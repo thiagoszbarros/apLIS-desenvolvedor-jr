@@ -1,6 +1,9 @@
 class Response {
     json(response, data, status = 200) {
-        response.status(status).json(data);
+        response.status(status).json({
+            data,
+            errors: null
+        });
     }
 
     error(response, message, status = 500) {

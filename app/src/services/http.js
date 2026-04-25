@@ -1,17 +1,18 @@
 export async function request(url, options = {}) {
     const response = await fetch(url, options);
 
-    let data;
-    
+    let json;
+
     try {
-        data = await response.json();
+        json = await response.json();
     } catch {
         throw new Error('Resposta inválida do servidor');
     }
 
     if (!response.ok) {
-        throw new Error(data?.errors?.[0] || 'Erro na requisição');
+        throw new Error(json?.errors?.[0] || 'Erro na requisição');
     }
 
-    return data;
+    // 🔥 AQUI ESTÁ A CORREÇÃO
+    return json.data;
 }
