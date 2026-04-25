@@ -122,4 +122,4 @@ Evitei adicionar complexidade desnecessária, priorizando uma solução direta, 
 
 ## 👨‍💻 Autor
 
-Desenvolvido como teste técnico.
+Desenvolvido por Lais Godinho.
