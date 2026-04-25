@@ -10,6 +10,8 @@ import {
     deletePaciente
 } from '../services/paciente.service';
 
+import { translate } from '../i18n';
+
 export default function PacienteList() {
     const crud = useCrud({
         getAll: getPacientes,
@@ -21,14 +23,14 @@ export default function PacienteList() {
 
     return (
         <div className="p-6">
-            <h2 className="text-2xl font-semibold mb-4">Pacientes</h2>
+            <h2 className="text-2xl font-semibold mb-4">{translate('paciente.title')}</h2>
 
             <Form
                 fields={[
-                    {name: 'nome', label: 'Nome'},
-                    {name: 'dataNascimento', label: 'Data de Nascimento', type: 'date'},
-                    {name: 'cpf', label: 'CPF'},
-                    {name: 'carteirinha', label: 'Carteirinha'}
+                    {name: 'nome', label: `${translate('paciente.nome')}`},
+                    {name: 'dataNascimento', label: `${translate('paciente.dataNascimento')}`, type: 'date'},
+                    {name: 'cpf', label: `${translate('paciente.cpf')}`},
+                    {name: 'carteirinha', label: `${translate('paciente.carteirinha')}`}
                 ]}
                 form={crud.form}
                 setForm={crud.setForm}

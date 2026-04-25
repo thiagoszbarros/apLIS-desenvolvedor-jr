@@ -1,3 +1,5 @@
+import { translate } from '../i18n';
+
 export default function Form({ fields, form, setForm, onSubmit, isEditing, className = "grid grid-cols-4 gap-2 mb-6" }) {
     return (
         <form onSubmit={onSubmit} className={className}>
@@ -12,7 +14,7 @@ export default function Form({ fields, form, setForm, onSubmit, isEditing, class
                             }
                             className="border p-2 rounded h-10.5"
                         >
-                            <option value="">Selecione {field.label}</option>
+                            <option value="">{translate('common.select')} {field.label}</option>
 
                             {field.options.map((opt) => (
                                 <option key={opt} value={opt}>
@@ -34,7 +36,7 @@ export default function Form({ fields, form, setForm, onSubmit, isEditing, class
                 
             })}
             <button type="submit" className="bg-blue-600 text-white px-4 rounded h-10.5">
-                {isEditing ? 'Atualizar' : 'Adicionar'}
+                {isEditing ? translate('common.update') : translate('common.add')}
             </button>
         </form>
     );

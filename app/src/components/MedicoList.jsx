@@ -8,7 +8,10 @@ import {
     updateMedico,
     deleteMedico
 } from '../services/medico.service';
+
 import { UFS } from '../constants/ufs';
+
+import { translate } from '../i18n';
 
 export default function MedicoList() {
     const crud = useCrud({
@@ -21,12 +24,12 @@ export default function MedicoList() {
 
     return (
         <div className="p-6">
-            <h2 className="text-2xl font-semibold mb-4">Médicos</h2>
+            <h2 className="text-2xl font-semibold mb-4">{translate('medico.title')}</h2>
             <Form
                 fields={[
-                    { name: 'nome', label: 'Nome' },
-                    { name: 'CRM', label: 'CRM' },
-                    { name: 'UFCRM', label: 'UF', type: 'select', options: UFS }
+                    { name: 'nome', label: `${translate('medico.nome')}` },
+                    { name: 'CRM', label: `${translate('medico.crm')}` },
+                    { name: 'UFCRM', label: `${translate('medico.uf')}`, type: 'select', options: UFS }
                 ]}
                 form={crud.form}
                 setForm={crud.setForm}

@@ -1,3 +1,5 @@
+import { translate } from '../i18n';
+
 export default function List({ items, renderItem, onEdit, onDelete }) {
     return(
         <ul className="space-y-2">
@@ -11,12 +13,12 @@ export default function List({ items, renderItem, onEdit, onDelete }) {
                             <button
                                 onClick={() => onEdit(item)}
                                 className="bg-yellow-400 px-2 py-1 rounded m-2"
-                            >Editar</button>
+                            >{translate('common.edit')}</button>
 
                             <button
                                 onClick={() => onDelete(item.id)}
                                 className="bg-red-500 text-white px-2 py-1 rounded m-2"
-                            >Excluir</button>
+                            >{translate('common.delete')}</button>
                         </div>
                 </li>
             ))}
