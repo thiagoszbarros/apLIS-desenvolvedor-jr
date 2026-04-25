@@ -9,14 +9,23 @@ Aplicação fullstack simples para gerenciamento de **Médicos** e **Pacientes**
 
 ## ⚙️ Como Executar o Projeto
 
-### 1. Banco de dados
+### 1. Configurar variáveis de ambiente
+
+Copie os arquivos .env.example para .env:
+
+```sh
+cp backendphp/.env.example backendphp/.env
+cp backendjs/.env.example backendjs/.env
+```
+
+### 2. Banco de dados
 
 ```bash
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/seed.sql
 ```
 
-### 2. Backend PHP
+### 3. Backend PHP
 
 ```bash
 cd backendphp
@@ -24,7 +33,7 @@ composer install
 php -S localhost:8000 router.php
 ```
 
-### 3. Backend Node.js
+### 4. Backend Node.js
 
 ```bash
 cd backendjs
