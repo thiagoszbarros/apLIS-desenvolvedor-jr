@@ -1,3 +1,7 @@
+# Submissão de pull requests atualmente encontra-se desabilidata
+
+----
+
 # Comunicação
 
 Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br. 
