@@ -1,98 +1,185 @@
-# Comunicação
+# Clínica Saúde — Sistema de Gestão Médica
 
-Toda a comunicação a respeito deste teste deve ser feita através do email thiago.barros@prestadores.aplis.inf.br. 
+Aplicação fullstack para gerenciamento de médicos e pacientes, composta por um frontend em React, um backend em PHP (médicos) e um backend em Node.js (pacientes), todos integrados a um banco de dados MySQL compartilhado.
 
-# Entrega
+---
 
-- O prazo para entrega do teste é de 10 dias após seu envio ao candidato.
-- O teste pode ser entregue parcialmente, porém a porcentagem de aderencia ao escopo total será avaliada.
+## 🛠 Tecnologias utilizadas
 
-# Recomendações
+| Camada | Tecnologia |
+|---|---|
+| Frontend | React 19, Vite, react-router-dom, react-i18next, lucide-react, react-datepicker |
+| Backend Médicos | PHP 8, PDO, MySQL |
+| Backend Pacientes | Node.js, Express, mysql2 |
+| Banco de dados | MySQL 8 |
+| Containerização | Docker / Docker Compose |
 
-- Recomendamos uso de arquitetura MVC em ambos os backends.
-- Recomendamos que o pull request tem a menor quantidade possível de arquivos para cumprir o desafio.
+---
 
-## Teste Prático — Desenvolvedor Junior
+## 📁 Estrutura do projeto
 
-- Para iniciar crie um fork deste repositório para seu perfil.
-- Para entregar crie uma solicitação pull request.
-
-O teste consiste no desenvolvimento de uma aplicação fullstack simples, composta por um frontend em React (SPA), dois backends independentes e um banco de dados MySQL compartilhado.
-
-O backend em PHP será responsável pelo cadastro e listagem de médicos, enquanto o backend em Node.js será responsável pelo cadastro e listagem de pacientes. Cada backend deve expor endpoints REST para criação e consulta de seus respectivos dados, garantindo que as respostas estejam em formato JSON consistente.
-
-O primeiro backend deverá ser desenvolvido em PHP e contemplar as seguintes rotas:
-- `GET /api/v1/medicos`: obtém todos os médicos retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "CRM": "123456",
-            "UFCRM": "CE"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "CRM": "876543",
-            "UFCRM": "CE"
-        }
-    ]
+```
+apLIS-desenvolvedor-jr-master/
+├── app/                  # Frontend React (Vite)
+│   ├── public/           # Arquivos estáticos (ícone, etc.)
+│   └── src/
+│       ├── pages/        # Medicos.jsx, Pacientes.jsx
+│       ├── services/     # api.js (comunicação com os backends)
+│       └── locales/      # Traduções PT e EN (i18n)
+│
+├── backendphp/           # Backend PHP — Médicos
+│   └── src/
+│       ├── Controllers/  # MedicoController.php
+│       ├── config/       # database.php
+│       └── index.php     # Roteador principal
+│
+├── backendjs/            # Backend Node.js — Pacientes
+│   └── src/
+│       ├── controllers/  # PacienteController.js
+│       ├── routes/       # pacientes.js
+│       ├── db.js         # Conexão MySQL
+│       └── index.js      # Servidor Express
+│
+└── database/
+    └── init.sql          # Script de inicialização do banco de dados
 ```
 
-- `POST /api/v1/medicos`: cria um novo médico enviando o body do exemplo abaixo e retornando a mensagem "Médico criado com sucesso".
+---
 
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "CRM": "123456",
-        "UFCRM": "CE"
-    }
+## ⚙️ Pré-requisitos
+
+- [Node.js](https://nodejs.org/) v18+
+- [PHP](https://www.php.net/) 8.0+ com extensão `pdo_mysql` habilitada
+- [MySQL](https://www.mysql.com/) 8.0+
+- [Docker](https://www.docker.com/) (opcional, para subir o banco via container)
+
+---
+
+## 🚀 Como executar o projeto
+
+### 1. Banco de dados
+
+**Opção A — Docker:**
+```bash
+docker-compose up -d
 ```
 
-O segundo backend deverá ser desenvolvido em NodeJS (JavaScript) e contemplar as seguintes rotas:
-- `GET /api/v1/pacientes`: obtém todos os pacientes retornando conforme exemplo abaixo: 
-
-```json
-    [
-        {
-            "id": 1,
-            "nome": "João da Silva",
-            "dataNascimento": "2026-01-01",
-            "carteirinha": "123456",
-            "cpf": "12345678909"
-        },
-        {
-            "id": 2,
-            "nome": "Francisco Pereira",
-            "carteirinha": "876543",
-            "cpf": "12345678901"
-        }
-    ]
+**Opção B — MySQL local:**
+```bash
+mysql -u root -p < database/init.sql
 ```
 
-- `POST /api/v1/pacientes`: cria um novo paciente enviando o body do exemplo abaixo e retornando a mensagem "Paciente criado com sucesso".
+O script `init.sql` cria o banco `clinica`, as tabelas `medicos` e `pacientes`, e insere dados de exemplo.
 
-```json
-    {
-        "id": 1,
-        "nome": "João da Silva",
-        "dataNascimento": "2026-01-01",
-        "carteirinha": "123456",
-        "cpf": "12345678909"
-    },
+### 2. Backend PHP (Médicos)
+
+```bash
+cd backendphp
+# Crie o arquivo de variáveis de ambiente:
+# DB_HOST=127.0.0.1
+# DB_NAME=clinica
+# DB_USER=root
+# DB_PASS=sua_senha
+
+php -S localhost:8000 src/index.php
 ```
 
-O frontend deve consumir ambas as APIs, permitindo visualizar listas de médicos e pacientes separadamente, além de possibilitar o cadastro de novos registros. O candidato deverá organizar o projeto em três partes (frontend, backend Node e backend PHP), garantir a integração entre as camadas e manter o código legível e funcional.
+API disponível em: `http://localhost:8000`
 
-A tela deve mostrar um menu sidebar à esquerda com duas opções (Médicos e Pacientes), que quando clicado abre a tela de listagem e criação dos registros.
+### 3. Backend Node.js (Pacientes)
 
-A avaliação considerará principalmente o funcionamento ponta a ponta da aplicação, a correta integração entre os serviços, a organização do código e, como diferencial, boas práticas, tratamento de erros e clareza na documentação. O tempo estimado para conclusão é de 6 a 10 horas.
+```bash
+cd backendjs
+# Crie o arquivo .env com:
+# DB_HOST=127.0.0.1
+# DB_NAME=clinica
+# DB_USER=root
+# DB_PASS=sua_senha
 
+npm install
+npm start
+```
 
-# Desafio extra 
+API disponível em: `http://localhost:3001`
 
-- Crie as demais operações CRUD
-- Deixe o projeto pronto para multi linguagem, tanto no backend quanto no frontend.
+### 4. Frontend React
+
+```bash
+cd app
+npm install
+npm run dev
+```
+
+Interface disponível em: `http://localhost:5173`
+
+---
+
+## 🔌 Endpoints da API
+
+### Backend PHP — Médicos (`http://localhost:8000`)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/v1/medicos` | Lista todos os médicos |
+| `POST` | `/api/v1/medicos` | Cria um novo médico |
+| `PUT` | `/api/v1/medicos/:id` | Atualiza um médico existente |
+| `DELETE` | `/api/v1/medicos/:id` | Remove um médico |
+
+**Exemplo de corpo (POST/PUT):**
+```json
+{
+  "nome": "João da Silva",
+  "CRM": "123456",
+  "UFCRM": "CE"
+}
+```
+
+### Backend Node.js — Pacientes (`http://localhost:3001`)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/v1/pacientes` | Lista todos os pacientes |
+| `POST` | `/api/v1/pacientes` | Cria um novo paciente |
+| `PUT` | `/api/v1/pacientes/:id` | Atualiza um paciente existente |
+| `DELETE` | `/api/v1/pacientes/:id` | Remove um paciente |
+
+**Exemplo de corpo (POST/PUT):**
+```json
+{
+  "nome": "Maria Oliveira",
+  "dataNascimento": "1990-05-20",
+  "carteirinha": "1001",
+  "cpf": "12345678901"
+}
+```
+
+---
+
+## ✅ Funcionalidades implementadas
+
+- **CRUD completo** para médicos e pacientes (criar, listar, editar, excluir)
+- **Validações de formulário** no frontend e no backend:
+  - CRM obrigatoriamente com 6 dígitos numéricos
+  - CPF com exatos 11 dígitos
+  - Unicidade de CRM, CPF e Carteirinha verificada no banco de dados
+  - Data de nascimento não pode ser futura ou anterior a 1900
+- **Barra de pesquisa** em tempo real por múltiplos campos
+- **Modal de confirmação estilizado** para exclusão de registros
+- **Tratamento de erros de rede** com banner visual informativo
+- **Multi-idioma** (Português / English) via react-i18next
+- **Seletor de data** customizado e integrado ao tema visual do sistema
+- **Seleção de UF** via dropdown com todos os estados brasileiros
+- **Dados iniciais** (seed) com 30 médicos e 30 pacientes de exemplo
+
+---
+
+## 🗄️ Variáveis de ambiente
+
+Crie um arquivo `.env` em `backendphp/` e em `backendjs/` com as seguintes variáveis:
+
+```env
+DB_HOST=127.0.0.1
+DB_NAME=clinica
+DB_USER=root
+DB_PASS=sua_senha_aqui
+```

@@ -1,121 +1,67 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+/**
+ * @fileoverview Componente raiz da aplicação — Clínica Saúde.
+ *
+ * Este componente é responsável por:
+ *   1. Configurar o BrowserRouter (React Router DOM) para navegação SPA.
+ *   2. Definir a estrutura de layout global: Sidebar fixa à esquerda + área de conteúdo principal.
+ *   3. Mapear as rotas da aplicação para seus respectivos componentes de página.
+ *
+ * Rotas disponíveis:
+ *   /           → Redireciona automaticamente para /medicos
+ *   /medicos    → Página de gerenciamento de médicos (backend PHP)
+ *   /pacientes  → Página de gerenciamento de pacientes (backend Node.js)
+ *
+ * O import de './i18n' inicializa a configuração de internacionalização
+ * (react-i18next) antes que qualquer componente seja renderizado.
+ */
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
+// Componente da barra de navegação lateral com links para as páginas
+import Sidebar from './components/Sidebar';
+
+// Páginas da aplicação
+import Medicos from './pages/Medicos';       // Consome API PHP (localhost:8000)
+import Pacientes from './pages/Pacientes';   // Consome API Node.js (localhost:3001)
+
+// Inicializa o sistema de internacionalização (i18next) globalmente
+import './i18n';
+
+/**
+ * Componente App — raiz da árvore de componentes.
+ *
+ * Utiliza o layout de duas colunas definido pela classe CSS `.app-container`:
+ *   - Coluna esquerda fixa: <Sidebar> com navegação
+ *   - Coluna direita scrollável: <main> com o conteúdo da rota ativa
+ *
+ * @returns {JSX.Element} Estrutura principal da aplicação com roteamento configurado.
+ */
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    // BrowserRouter habilita navegação baseada na History API do browser (sem recarregar a página)
+    <BrowserRouter>
+      {/* Container principal do layout: sidebar + conteúdo */}
+      <div className="app-container">
 
-      <div className="ticks"></div>
+        {/* Barra lateral de navegação — sempre visível independente da rota */}
+        <Sidebar />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Área de conteúdo principal — renderiza a página correspondente à URL atual */}
+        <main className="main-content">
+          <Routes>
+            {/* Rota raiz: redireciona para /medicos como página inicial padrão */}
+            <Route path="/" element={<Navigate to="/medicos" replace />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+            {/* Página de listagem e gerenciamento de médicos */}
+            <Route path="/medicos" element={<Medicos />} />
+
+            {/* Página de listagem e gerenciamento de pacientes */}
+            <Route path="/pacientes" element={<Pacientes />} />
+          </Routes>
+        </main>
+      </div>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
