@@ -1,2 +1,42 @@
 node_modules
 vendor
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build
+dist/
+build/
+.next/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Vite
+.vite/
+
+# Node
+package-lock.json
+yarn.lock
+app/.env.example
+backendjs/.env.example
+SPEC.md
+RESUMO.md
+PLAN.md
